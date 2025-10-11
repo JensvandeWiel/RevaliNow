@@ -1,0 +1,23 @@
+using RevaliNow.Server.Application;
+using RevaliNow.Server.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace RevaliNow.Server.Seeders;
+
+[Seeder(1)]
+public class RoleSeeder : ISeeder
+{
+    public async Task SeedAsync(DbContext context, IServiceProvider serviceProvider)
+    {
+        var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+        var roles = Enum.GetValues<ApplicationRoles>();
+
+        foreach (var role in roles)
+        {
+            var roleName = role.ToString();
+            if (!await roleManager.RoleExistsAsync(roleName)) await roleManager.CreateAsync(new IdentityRole(roleName));
+        }
+    }
+}

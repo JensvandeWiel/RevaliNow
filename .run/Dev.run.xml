@@ -1,6 +1,6 @@
-﻿<component name="ProjectRunConfigurationManager">
+<component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Dev" type="CompoundRunConfigurationType">
-    <toRun name="ASPNETStarter.Server: http" type="LaunchSettings" />
+    <toRun name="RevaliNow.Server: http" type="LaunchSettings" />
     <toRun name="Dev env" type="docker-deploy" />
     <method v="2" />
   </configuration>
