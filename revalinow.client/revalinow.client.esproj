@@ -12,4 +12,7 @@
     <ItemGroup>
       <Folder Include="src\components\" />
     </ItemGroup>
+    <ItemGroup>
+      <Script Include="tsconfig.json" />
+    </ItemGroup>
 </Project>

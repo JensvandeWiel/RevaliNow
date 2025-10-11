@@ -1,7 +1,8 @@
-import {fileURLToPath, URL} from 'node:url';
+import path from 'node:path';
 import {defineConfig} from 'vite';
 import plugin from '@vitejs/plugin-vue';
 import {env} from 'node:process';
+import tailwindcss from '@tailwindcss/vite'
 
 
 /**
@@ -31,11 +32,11 @@ const target = getProxyTarget();
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [plugin()],
+  plugins: [plugin(), tailwindcss()],
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url))
-    }
+      '@': path.resolve(__dirname, './src'),
+    },
   },
   server: {
     proxy: {
