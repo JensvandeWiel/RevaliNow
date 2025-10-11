@@ -1,8 +1,18 @@
 <script lang="ts" setup>
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+
+const route = useRoute()
 </script>
 
 <template>
-  mt
+  <h1>Hello App!</h1>
+  <p><strong>Current route path:</strong> {{ route.fullPath }}</p>
+  <nav>
+    <RouterLink to="/">Go to Home</RouterLink>
+  </nav>
+  <main>
+    <RouterView />
+  </main>
 </template>
 
 <style scoped>
