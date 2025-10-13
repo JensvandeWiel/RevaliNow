@@ -13,11 +13,11 @@ const routes = [
   {path: '/',
     component: AppLayout,
     children: [
-      {path: '', component: Home, meta: {requiresAuth: true}},
+      {path: '', component: Home, meta: {requiresAuth: true}, name: 'Thuis'},
     ]
   },
 
-  {path: '/login', component: Login, meta: {requiresAuth: false}},
+  {path: '/login', component: Login, meta: {requiresAuth: false}, name: 'Inloggen'},
   {path: '/:pathMatch(.*)*', redirect: '/'},
 ]
 
@@ -39,6 +39,12 @@ router.beforeEach((to, _, next) => {
     next();
   }
 })
+
+// Set title based on route name
+router.afterEach((to) => {
+  const defaultTitle = 'RevaliNow';
+  document.title = to.name ? `${String(to.name)} - ${defaultTitle}` : defaultTitle;
+});
 
 app.use(router)
 app.mount('#app')
