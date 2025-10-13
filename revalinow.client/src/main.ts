@@ -1,23 +1,45 @@
 import './index.css'
 import {createApp} from 'vue'
-import { createPinia } from 'pinia'
+import {createPinia} from 'pinia'
 import App from './App.vue'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import {createRouter, createWebHistory} from 'vue-router'
 import Home from "@/components/pages/Home.vue";
+import Login from "@/components/pages/Login.vue";
+import {useAuthStore} from "@/stores/auth-store.ts";
+import AppLayout from "@/components/layouts/AppLayout.vue";
 
 
 const routes = [
-  { path: '/', component: Home },
+  {path: '/',
+    component: AppLayout,
+    children: [
+      {path: '', component: Home, meta: {requiresAuth: true}},
+    ]
+  },
+
+  {path: '/login', component: Login, meta: {requiresAuth: false}},
+  {path: '/:pathMatch(.*)*', redirect: '/'},
 ]
 
-export const router = createRouter({
-  history: createMemoryHistory(),
-  routes,
-})
 
 const app = createApp(App)
 const pinia = createPinia()
+app.use(pinia)
+
+const authStore = useAuthStore();
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+router.beforeEach((to, _, next) => {
+  console.log(authStore.isAuthenticated)
+  if (to.meta['requiresAuth'] && !authStore.isAuthenticated) {
+    next('/login');
+  } else {
+    next();
+  }
+})
 
 app.use(router)
-app.use(pinia)
 app.mount('#app')

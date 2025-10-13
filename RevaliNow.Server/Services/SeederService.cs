@@ -1,6 +1,6 @@
 using System.Reflection;
-using RevaliNow.Server.Seeders;
 using Microsoft.EntityFrameworkCore;
+using RevaliNow.Server.Seeders;
 
 namespace RevaliNow.Server.Services;
 

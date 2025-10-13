@@ -10,6 +10,6 @@
         <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
     </PropertyGroup>
     <ItemGroup>
-      <Script Include="tsconfig.json" />
+        <Script Include="tsconfig.json"/>
     </ItemGroup>
 </Project>

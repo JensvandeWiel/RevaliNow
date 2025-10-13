@@ -1,6 +1,6 @@
-using RevaliNow.Server.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using RevaliNow.Server.Models;
 
 namespace RevaliNow.Server.Application;
 

@@ -1,12 +1,12 @@
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using RevaliNow.Server.Application;
 using RevaliNow.Server.Controllers;
 using RevaliNow.Server.Extensions;
 using RevaliNow.Server.Models;
 using RevaliNow.Server.Services;
-using Microsoft.AspNetCore.Authentication.BearerToken;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
 
 namespace RevaliNow.Server;
 
@@ -99,7 +99,10 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
-        app.MapIdentityApiFilterable<ApplicationUser>();
+        app.MapIdentityApiFilterable<ApplicationUser>(new IdentityApiEndpointRouteBuilderOptions
+        {
+            ExcludeRegisterPost = !app.Environment.IsDevelopment()
+        });
         app.MapControllers();
 
         app.MapFallbackToFile("/index.html");

@@ -74,15 +74,14 @@ public static class IdentityApiEndpointRouteBuilderExtensions
         // We'll figure out a unique endpoint name based on the final route pattern during endpoint generation.
         string? confirmEmailEndpointName = null;
 
-        var routeGroup = endpoints.MapGroup("").WithOpenApi(op =>
+        var routeGroup = endpoints.MapGroup("/auth").WithOpenApi(op =>
         {
-            
             var tag = new OpenApiTag
             {
                 Name = "Identity",
                 Description = "APIs for user registration, login, logout, and account management."
             };
-            
+
             op.Tags = [tag];
             return op;
         });
@@ -160,11 +159,11 @@ public static class IdentityApiEndpointRouteBuilderExtensions
                 var user = await userManager.GetUserAsync(claimsPrincipal);
                 if (user is null) return TypedResults.Ok();
                 await signInManager.SignOutAsync();
-                
+
                 // Invalidate all existing bearer tokens by updating the security stamp.
                 if (userManager.SupportsUserSecurityStamp)
                     await userManager.UpdateSecurityStampAsync(user);
-                
+
                 return TypedResults.Ok();
             }).WithOpenApi(op =>
             {
@@ -423,6 +422,8 @@ public static class IdentityApiEndpointRouteBuilderExtensions
         async Task SendConfirmationEmailAsync(TUser user, UserManager<TUser> userManager, HttpContext context,
             string email, bool isChange = false)
         {
+            if (options.DisableEmailConfirmation) return;
+
             if (confirmEmailEndpointName is null)
                 throw new NotSupportedException("No email confirmation endpoint was registered!");
 

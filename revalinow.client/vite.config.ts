@@ -43,7 +43,11 @@ export default defineConfig({
       '^/api/.*': {
         target,
         secure: false
-      }
+      },
+      '^/auth/.*': {
+        target,
+        secure: false
+      },
     },
     port: parseInt(env.DEV_SERVER_PORT ?? '3000'),
     host: '127.0.0.1'

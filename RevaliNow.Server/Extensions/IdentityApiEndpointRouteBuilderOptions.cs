@@ -14,4 +14,5 @@ public class IdentityApiEndpointRouteBuilderOptions
     public bool Exclude2faPost { get; set; } = true;
     public bool ExcludegInfoGet { get; set; } = true;
     public bool ExcludeInfoPost { get; set; } = true;
+    public bool DisableEmailConfirmation { get; set; } = true;
 }

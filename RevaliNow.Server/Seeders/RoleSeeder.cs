@@ -1,7 +1,7 @@
-using RevaliNow.Server.Application;
-using RevaliNow.Server.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using RevaliNow.Server.Application;
+using RevaliNow.Server.Services;
 
 namespace RevaliNow.Server.Seeders;
 
