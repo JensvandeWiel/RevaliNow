@@ -33,7 +33,6 @@ const router = createRouter({
   routes,
 })
 router.beforeEach((to, _, next) => {
-  console.log(authStore.isAuthenticated)
   if (to.meta['requiresAuth'] && !authStore.isAuthenticated) {
     next('/login');
   } else {
@@ -43,3 +42,5 @@ router.beforeEach((to, _, next) => {
 
 app.use(router)
 app.mount('#app')
+
+export { router };
