@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {defineProps} from 'vue';
 import {cn} from "@/lib/utils.ts";
 const props = defineProps<{ to: string; label: string; isTitle?: boolean, class?: string, end?: boolean }>();
 </script>

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace RevaliNow.Server.Controllers.v1;
 
 [ApiController]
-[Route("[controller]")]
+[Route("api/v1/[controller]")]
 [Authorize]
 public class WeatherForecastController : ControllerBase
 {

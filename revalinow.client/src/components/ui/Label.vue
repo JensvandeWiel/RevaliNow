@@ -1,5 +1,5 @@
 <template>
-  <label :class="labelClass" :for="for">
+  <label :class="labelClass" :for="props.for">
     <template v-if="floating">
       <slot />
       <span>{{ text }}</span>
@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
   text: { type: String, default: '' },
