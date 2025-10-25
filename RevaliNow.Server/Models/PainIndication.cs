@@ -1,0 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+namespace RevaliNow.Server.Models;
+
+[Index(nameof(PatientId))]
+[Index(nameof(CreatedAt))]
+public class PainIndication
+{
+    public int Id { get; set; }
+
+    [ForeignKey(nameof(Patient))]
+    public string PatientId { get; set; }
+
+    public ApplicationUser Patient { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public int PainLevel { get; set; }
+    
+    public static void ConfigureModel(ModelBuilder builder)
+    {
+        builder.Entity<PainIndication>()
+            .ToTable(b =>
+            {
+                b.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
+                b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
+            });
+    }
+}

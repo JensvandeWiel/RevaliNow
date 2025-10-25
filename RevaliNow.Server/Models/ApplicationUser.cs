@@ -35,4 +35,6 @@ public class ApplicationUser : IdentityUser
 
     [Required]
     public int OldId { get; set; }
+
+    public ICollection<PainIndication> PainIndications { get; set; } = new List<PainIndication>();
 }

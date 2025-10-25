@@ -10,4 +10,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         base(options)
     {
     }
+
+    public DbSet<PainIndication> PainIndications { get; set; }
+    
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        PainIndication.ConfigureModel(builder);
+        base.OnModelCreating(builder);
+    }
 }
