@@ -5,6 +5,7 @@ import type {
   LoginRequestBody,
   AccessTokenResponse, RefreshRequestBody
 } from "@/types/auth.ts";
+import { useUserStore } from "@/stores/user-store";
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -87,6 +88,10 @@ export const useAuthStore = defineStore('auth', {
         }
       }
       this.clearTokens();
+
+      // Clear user data on logout
+      const userStore = useUserStore();
+      userStore.clearUser();
 
       await this.redirectToLogin(router);
       return response;

@@ -6,6 +6,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 import Home from "@/components/pages/Home.vue";
 import Login from "@/components/pages/Login.vue";
 import {useAuthStore} from "@/stores/auth-store.ts";
+import {useUserStore} from "@/stores/user-store.ts";
 import AppLayout from "@/components/layouts/AppLayout.vue";
 
 
@@ -32,12 +33,41 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 })
-router.beforeEach((to, _, next) => {
+// Replace single auth check with ordered checks:
+// 1) requiresAuth (redirect to /login if not authenticated)
+// 2) requiresOneOfRoles (fetches user if needed and checks roles)
+router.beforeEach(async (to, _, next) => {
+  // 1) Auth check
   if (to.meta['requiresAuth'] && !authStore.isAuthenticated) {
-    next('/login');
-  } else {
-    next();
+    return next('/login');
   }
+
+  // 2) Roles check (runs after auth check)
+  const requiredRoles = to.meta['requiresOneOfRoles'] as string[] | undefined;
+  if (requiredRoles && requiredRoles.length > 0) {
+    // Ensure user is authenticated before attempting to fetch user info
+    if (!authStore.isAuthenticated) {
+      return next('/login');
+    }
+
+    const userStore = useUserStore();
+
+    try {
+      await userStore.getUser();
+    } catch (e) {
+      // If fetching user failed (e.g. token expired), redirect to login
+      return next('/login');
+    }
+
+    const userRoles = userStore.currentUser?.roles || [];
+    const hasRequiredRole = requiredRoles.some(r => userRoles.includes(r));
+
+    if (!hasRequiredRole) {
+      return next('/');
+    }
+  }
+
+  return next();
 })
 
 // Set title based on route name
