@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
+using RevaliNow.Server.Models;
 
 namespace RevaliNow.Server.Extensions;
 
@@ -372,8 +373,8 @@ public static class IdentityApiEndpointRouteBuilderExtensions
                     });
                 });
 
-            if (options.ExcludegInfoGet)
-                accountGroup.MapGet("/info", async Task<Results<Ok<InfoResponse>, ValidationProblem, NotFound>>
+            if (!options.ExcludeInfoGet)
+                accountGroup.MapGet("/info", async Task<Results<Ok<ExtendedInfoResponse>, ValidationProblem, NotFound>>
                     (ClaimsPrincipal claimsPrincipal, [FromServices] IServiceProvider sp) =>
                 {
                     var userManager = sp.GetRequiredService<UserManager<TUser>>();
@@ -383,7 +384,7 @@ public static class IdentityApiEndpointRouteBuilderExtensions
                 });
 
             if (!options.ExcludeInfoPost)
-                accountGroup.MapPost("/info", async Task<Results<Ok<InfoResponse>, ValidationProblem, NotFound>>
+                accountGroup.MapPost("/info", async Task<Results<Ok<ExtendedInfoResponse>, ValidationProblem, NotFound>>
                 (ClaimsPrincipal claimsPrincipal, [FromBody] InfoRequest infoRequest, HttpContext context,
                     [FromServices] IServiceProvider sp) =>
                 {
@@ -489,14 +490,26 @@ public static class IdentityApiEndpointRouteBuilderExtensions
         return TypedResults.ValidationProblem(errorDictionary);
     }
 
-    private static async Task<InfoResponse> CreateInfoResponseAsync<TUser>(TUser user, UserManager<TUser> userManager)
+    private static async Task<ExtendedInfoResponse> CreateInfoResponseAsync<TUser>(TUser user, UserManager<TUser> userManager)
         where TUser : class
     {
-        return new InfoResponse
+        ApplicationUser appUser = user as ApplicationUser ?? throw new NotSupportedException("User must be of type ApplicationUser.");
+        
+        return new ExtendedInfoResponse
         {
+            Id = await userManager.GetUserIdAsync(user),
             Email = await userManager.GetEmailAsync(user) ??
                     throw new NotSupportedException("Users must have an email."),
-            IsEmailConfirmed = await userManager.IsEmailConfirmedAsync(user)
+            IsEmailConfirmed = await userManager.IsEmailConfirmedAsync(user),
+            FirstName = appUser.FirstName,
+            LastName = appUser.LastName,
+            BirthDate = appUser.BirthDate,
+            StreetName = appUser.StreetName,
+            HouseNumber = appUser.HouseNumber,
+            HouseNumberSuffix = appUser.HouseNumberSuffix,
+            PhoneNumber = appUser.PhoneNumber ?? string.Empty,
+            OldId = appUser.OldId,
+            Roles = await userManager.GetRolesAsync(user)
         };
     }
 

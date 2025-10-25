@@ -108,7 +108,9 @@ public class Program
         app.UseAuthorization();
         app.MapIdentityApiFilterable<ApplicationUser>(new IdentityApiEndpointRouteBuilderOptions
         {
-            ExcludeRegisterPost = !app.Environment.IsDevelopment()
+            ExcludeRegisterPost = !app.Environment.IsDevelopment(),
+            ExcludeInfoGet = false,
+            ExcludeManageGroup = false
         });
         app.MapControllers();
 

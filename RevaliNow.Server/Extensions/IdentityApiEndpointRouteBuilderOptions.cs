@@ -12,7 +12,7 @@ public class IdentityApiEndpointRouteBuilderOptions
     public bool ExcludeResetPasswordPost { get; set; } = true;
     public bool ExcludeManageGroup { get; set; } = true;
     public bool Exclude2faPost { get; set; } = true;
-    public bool ExcludegInfoGet { get; set; } = true;
+    public bool ExcludeInfoGet { get; set; } = true;
     public bool ExcludeInfoPost { get; set; } = true;
     public bool DisableEmailConfirmation { get; set; } = true;
 }
