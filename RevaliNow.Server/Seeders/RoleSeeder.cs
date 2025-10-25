@@ -8,7 +8,7 @@ namespace RevaliNow.Server.Seeders;
 [Seeder(1)]
 public class RoleSeeder : ISeeder
 {
-    public async Task SeedAsync(DbContext context, IServiceProvider serviceProvider)
+    public async Task SeedAsync(ApplicationDbContext context, IServiceProvider serviceProvider)
     {
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 

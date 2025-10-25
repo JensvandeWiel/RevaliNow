@@ -1,5 +1,6 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using RevaliNow.Server.Application;
 using RevaliNow.Server.Seeders;
 
 namespace RevaliNow.Server.Services;
@@ -15,7 +16,7 @@ public class SeederService
         _logger = logger;
     }
 
-    public async Task SeedAllAsync(DbContext context)
+    public async Task SeedAllAsync(ApplicationDbContext context)
     {
         var seederTypes = Assembly.GetExecutingAssembly()
             .GetTypes()
