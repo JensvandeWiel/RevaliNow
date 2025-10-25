@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue';
 import MenuItem from "@/components/ui/MenuItem.vue";
 import MenuLink from "@/components/ui/MenuLink.vue";
-import {LogOut} from "lucide-vue-next";
+import {LogOut, LoaderCircle} from "lucide-vue-next";
 
 import {useAuthStore} from "@/stores/auth-store.ts";
 import {useRouter} from "vue-router";
@@ -15,7 +15,7 @@ const router = useRouter();
 // Computed property that updates reactively when user changes
 const initials = computed(() => {
   const user = userStore.currentUser;
-  if (!user) return '?';
+  if (!user) return '';
   return `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 });
 
@@ -45,6 +45,7 @@ onMounted(async () => {
     <div class="flex items-center gap-3 min-w-0 p-4 max-w-full">
       <div class="bg-base-200 w-10 h-10 flex items-center justify-center text-xl rounded-lg flex-shrink-0">
         {{ initials }}
+        <LoaderCircle v-if="userStore.loading" class="inline-block animate-spin w-4 h-4" />
       </div>
       <div class="min-w-0 flex-1">
         <div class="font-bold truncate">
