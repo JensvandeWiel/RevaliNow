@@ -30,30 +30,31 @@ onMounted(async () => {
 </script>
 
 <template>
-  <aside class="w-1/6 p-4">
-    <ul class="menu menu-vertical gap-1 bg-base-100 w-full h-full rounded-box flex flex-col">
+  <aside class="w-1/6 m-4 bg-base-100 rounded-box flex flex-col">
+    <ul class="menu menu-vertical gap-1 w-full h-full">
       <MenuLink to="/" label="RevaliNow" class="text-base-content text-xl" isTitle />
-      <div class="flex-1"></div>
-      <MenuItem>
+
+      <MenuItem end>
         <button @click="authStore.logout(router)">
           <LogOut class="w-5 h-5" />
           Log Uit
         </button>
       </MenuItem>
-      <div class="flex items-center gap-3 min-w-0 p-2 max-w-full">
-        <div class="bg-base-200 w-10 h-10 flex items-center justify-center text-xl rounded-lg flex-shrink-0">
-          {{ initials }}
+
+    </ul>
+    <div class="flex items-center gap-3 min-w-0 p-4 max-w-full">
+      <div class="bg-base-200 w-10 h-10 flex items-center justify-center text-xl rounded-lg flex-shrink-0">
+        {{ initials }}
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold truncate">
+          {{ userStore.fullName }}
         </div>
-        <div class="min-w-0 flex-1">
-          <div class="font-bold truncate">
-            {{ userStore.fullName }}
-          </div>
-          <div class="text-sm text-base-content/70 truncate">
-            {{ userStore.currentUser ? userStore.currentUser.email : '' }}
-          </div>
+        <div class="text-sm text-base-content/70 truncate">
+          {{ userStore.currentUser ? userStore.currentUser.email : '' }}
         </div>
       </div>
-    </ul>
+    </div>
   </aside>
 </template>
 

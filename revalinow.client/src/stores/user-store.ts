@@ -1,7 +1,6 @@
-import { defineStore } from "pinia";
-import axios, { AxiosError } from "axios";
-import type { User } from "@/types/user";
-import { useAuthStore } from "@/stores/auth-store";
+import {defineStore} from "pinia";
+import api from "@/lib/axios";
+import type {User} from "@/types/user";
 
 interface State {
   user: User | null;
@@ -57,48 +56,11 @@ export const useUserStore = defineStore('user', {
       this.loading = true;
       this.error = null;
 
-      const authStore = useAuthStore();
+      const response = await api.get<User>('/auth/manage/info');
 
-      if (!authStore.isAuthenticated) {
-        this.loading = false;
-        this.error = 'Not authenticated';
-        this.fetchPromise = null;
-        throw new Error('Not authenticated');
-      }
-
-      try {
-        const response = await axios<User>({
-          method: 'get',
-          url: 'auth/manage/info',
-          headers: {
-            'Authorization': `Bearer ${authStore.token}`,
-          },
-          responseType: 'json',
-        });
-
-        this.user = response.data;
-        this.error = null;
-        return response.data;
-      } catch (e) {
-        const error = e as AxiosError;
-
-        if (error.response?.status === 401) {
-          authStore.clearTokens();
-          this.error = 'Unauthorized';
-        } else if (error.response?.status === 400) {
-          this.error = 'Bad request';
-        } else if (error.response?.status === 404) {
-          this.error = 'User not found';
-          this.user = null;
-        } else {
-          this.error = error.message || 'Failed to fetch user';
-        }
-
-        throw e;
-      } finally {
-        this.loading = false;
-        this.fetchPromise = null;
-      }
+      this.user = response.data;
+      this.loading = false;
+      return this.user;
     },
 
     refetchUser(): Promise<User | null> {
