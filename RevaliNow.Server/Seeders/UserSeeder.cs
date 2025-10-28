@@ -4,18 +4,18 @@ using RevaliNow.Server.Models;
 
 namespace RevaliNow.Server.Seeders;
 
-[Seeder(2)]
+[Seeder(4)]
 public class UserSeeder : ExcelBasedSeeder
 {
     public override async Task SeedAsync(ApplicationDbContext context, IServiceProvider serviceProvider)
     {
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-        var logger = serviceProvider.GetRequiredService<ILogger<UserSeeder>>();
+        var logger = serviceProvider.GetRequiredService<ILogger<PatientSeeder>>();
 
         using var workbook = GetWorkbook();
-        var usersheet = workbook.Worksheet("Patienten");
+        var usersheet = workbook.Worksheet("Gebruikers");
         if (usersheet == null)
-            throw new InvalidOperationException("Worksheet 'Patienten' not found in the Excel file.");
+            throw new InvalidOperationException("Worksheet 'Gebruikers' not found in the Excel file.");
 
         var rows = usersheet.RowsUsed().Skip(1).ToList();
         logger.LogInformation("Found {RowCount} rows to seed (excluding header)", rows.Count);
@@ -23,12 +23,23 @@ public class UserSeeder : ExcelBasedSeeder
         foreach (var row in rows) // Skip header row
         {
             var oldIdStr = row.Cell(1).GetString()?.Trim() ?? string.Empty;
-            var firstName = row.Cell(2).GetString()?.Trim() ?? string.Empty;
-            var lastName = row.Cell(3).GetString()?.Trim() ?? string.Empty;
-            var birthDateStr = row.Cell(4).GetString()?.Trim() ?? string.Empty;
-            var address = row.Cell(5).GetString()?.Trim() ?? string.Empty;
-            var phoneNumber = row.Cell(6).GetString()?.Trim() ?? string.Empty;
-            var email = row.Cell(7).GetString()?.Trim() ?? string.Empty;
+            var firstName = row.Cell(5).GetString()?.Trim() ?? string.Empty;
+            var lastName = row.Cell(6).GetString()?.Trim() ?? string.Empty;
+            var email = row.Cell(2).GetString();
+            var role = row.Cell(4).GetString()?.Trim() ?? string.Empty;
+            if (role != "Revalidatiearts")
+            {
+                logger.LogInformation("Skipping user with role {Role}", role);
+                continue;
+            }
+            if (email == null)
+            {
+                email = string.Empty;
+            }
+            else
+            {
+                email = email.Trim() + "@example.com";
+            }
 
             if (string.IsNullOrEmpty(oldIdStr) || string.IsNullOrEmpty(email))
             {
@@ -50,31 +61,11 @@ public class UserSeeder : ExcelBasedSeeder
                 logger.LogInformation("User with email {Email} already exists, skipping", email);
                 continue;
             }
+            var birthDate = DateTime.Now.AddYears(-30);
 
-            // Parse birth date
-            if (!DateTime.TryParse(birthDateStr, out var birthDate))
-            {
-                logger.LogWarning("Invalid BirthDate: '{BirthDateStr}' for {Email}", birthDateStr, email);
-                continue;
-            }
 
-            // Parse address into street name, house number, and suffix
-            var addressParts = address.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (addressParts.Length == 0)
-            {
-                logger.LogWarning("Invalid Address: '{Address}' for {Email}", address, email);
-                continue;
-            }
-
-            var streetName = string.Join(" ", addressParts.Take(addressParts.Length - 1));
-            var housePart = addressParts.Last();
-            var numberStr = new string(housePart.TakeWhile(char.IsDigit).ToArray());
-            var houseNumberSuffix = housePart.Substring(numberStr.Length);
-            if (!uint.TryParse(numberStr, out var houseNumber))
-            {
-                logger.LogWarning("Invalid HouseNumber in Address: '{Address}' for {Email}", address, email);
-                continue;
-            }
+            var streetName = "Revalidatiestraat";
+            uint houseNumber = 1;
 
             var user = new ApplicationUser
             {
@@ -85,12 +76,12 @@ public class UserSeeder : ExcelBasedSeeder
                 BirthDate = birthDate,
                 StreetName = streetName,
                 HouseNumber = houseNumber,
-                HouseNumberSuffix = string.IsNullOrWhiteSpace(houseNumberSuffix) ? null : houseNumberSuffix,
+                HouseNumberSuffix = null,
                 OldId = oldId,
-                PhoneNumber = string.IsNullOrWhiteSpace(phoneNumber) ? null : phoneNumber
+                PhoneNumber = "0612345678"
             };
 
-            logger.LogInformation("Seeding patient: {Email}", email);
+            logger.LogInformation("Seeding User: {Email}", email);
 
             // Use a default password since not provided in sheet
             var defaultPassword = "DefaultPassword123!";

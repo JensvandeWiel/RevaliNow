@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using RevaliNow.Server.Application;
+using RevaliNow.Server.Models;
 
 namespace RevaliNow.Server.Seeders;
 
@@ -8,7 +10,8 @@ public class PainIndicationsSeeder : ExcelBasedSeeder
 {
     public override async Task SeedAsync(ApplicationDbContext context, IServiceProvider serviceProvider)
     {
-        var logger = serviceProvider.GetRequiredService<ILogger<UserSeeder>>();
+        var logger = serviceProvider.GetRequiredService<ILogger<PainIndicationsSeeder>>();
+        var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
         if (await context.PainIndications.AnyAsync())
         {
@@ -64,6 +67,14 @@ public class PainIndicationsSeeder : ExcelBasedSeeder
             if (patient == null)
             {
                 logger.LogWarning("No patient found with OldId: {PatientOldId}", patientOldId);
+                continue;
+            }
+
+            // Ensure the found user actually has the Patient role
+            var isPatientRole = await userManager.IsInRoleAsync(patient, ApplicationRoles.Patient.ToString());
+            if (!isPatientRole)
+            {
+                logger.LogWarning("User with OldId={PatientOldId} has no '{Role}' role. Skipping.", patientOldId, ApplicationRoles.Patient.ToString());
                 continue;
             }
             
