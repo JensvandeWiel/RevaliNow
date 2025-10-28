@@ -15,10 +15,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Exercise> Exercises { get; set; }
     public DbSet<ExercisePlan> ExercisePlans { get; set; }
     public DbSet<FinishedExercise> FinishedExercises { get; set; }
+    public DbSet<ExercisesPerDayView> ExercisesPerDay { get; set; }
     
     public static bool IsUserInRole(string userId, string roleName) => throw new NotSupportedException();
 
     public static bool IsValidURL(string url) => throw new NotSupportedException();
+    public static bool IsCompletedFrequencyValid(int exercisePlanId, uint completedFrequencyPerDay) => throw new NotSupportedException();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         PainIndication.ConfigureModel(builder);
@@ -32,5 +34,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.HasDbFunction(typeof(ApplicationDbContext).GetMethod(nameof(IsValidURL),
                 new[] { typeof(string) }))
             .HasName("fnIsValidURL");
+        builder.HasDbFunction(typeof(ApplicationDbContext).GetMethod(nameof(IsCompletedFrequencyValid),
+                new[] { typeof(int),  typeof(uint) }))
+            .HasName("fnIsCompletedFrequencyValid");
     }
 }
