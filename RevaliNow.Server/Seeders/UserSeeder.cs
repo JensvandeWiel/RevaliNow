@@ -96,7 +96,7 @@ public class UserSeeder : ExcelBasedSeeder
                 continue;
             }
 
-            var addRoleResult = await userManager.AddToRoleAsync(user, ApplicationRoles.Patient.ToString());
+            var addRoleResult = await userManager.AddToRoleAsync(user, ApplicationRoles.RevalidationDoctor.ToString());
             if (!addRoleResult.Succeeded)
                 logger.LogError("Failed to add role to user {Email}: {Errors}", email,
                     string.Join(", ", addRoleResult.Errors.Select(e => e.Description)));

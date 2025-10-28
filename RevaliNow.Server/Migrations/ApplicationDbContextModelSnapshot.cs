@@ -283,6 +283,72 @@ namespace RevaliNow.Server.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RevaliNow.Server.Models.ExercisePlan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExerciseId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("FrequencyPerDay")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("Repetitions")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("RevalidationDoctorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<long>("Sets")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExerciseId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("RevalidationDoctorId");
+
+                    b.ToTable("ExercisePlans", t =>
+                        {
+                            t.HasCheckConstraint("CK_ExercisePlan_StartDate_Before_EndDate", "[StartDate] < [EndDate]");
+
+                            t.HasCheckConstraint("CK_FrequencyPerDay_Positive", "[FrequencyPerDay] > 0");
+
+                            t.HasCheckConstraint("CK_Notes_NotEmptyWhenNotNull", "([Notes] IS NULL) OR (LEN([Notes]) > 0)");
+
+                            t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
+
+                            t.HasCheckConstraint("CK_Repetitions_Positive", "[Repetitions] > 0");
+
+                            t.HasCheckConstraint("CK_RevalidationDoctorAndPatientDiffer", "[RevalidationDoctorId] <> [PatientId]");
+
+                            t.HasCheckConstraint("CK_RevalidationDoctorHasDoctorRole", "dbo.fnIsUserInRole([RevalidationDoctorId], 'RevalidationDoctor') = 1");
+
+                            t.HasCheckConstraint("CK_Sets_Positive", "[Sets] > 0");
+                        });
+                });
+
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
                 {
                     b.Property<int>("Id")
@@ -318,7 +384,8 @@ namespace RevaliNow.Server.Migrations
 
                             t.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
 
-                            t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
+                            t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
+                                .HasName("CK_PatientHasPatientRole1");
                         });
                 });
 
@@ -371,6 +438,33 @@ namespace RevaliNow.Server.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("RevaliNow.Server.Models.ExercisePlan", b =>
+                {
+                    b.HasOne("RevaliNow.Server.Models.Exercise", "Exercise")
+                        .WithMany()
+                        .HasForeignKey("ExerciseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RevaliNow.Server.Models.ApplicationUser", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RevaliNow.Server.Models.ApplicationUser", "RevalidationDoctor")
+                        .WithMany()
+                        .HasForeignKey("RevalidationDoctorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Exercise");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("RevalidationDoctor");
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>

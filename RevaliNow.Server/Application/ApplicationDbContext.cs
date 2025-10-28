@@ -13,11 +13,22 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
     public DbSet<PainIndication> PainIndications { get; set; }
     public DbSet<Exercise> Exercises { get; set; }
+    public DbSet<ExercisePlan> ExercisePlans { get; set; }
     
+    public static bool IsUserInRole(string userId, string roleName) => throw new NotSupportedException();
+
+    public static bool IsValidURL(string url) => throw new NotSupportedException();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         PainIndication.ConfigureModel(builder);
         Exercise.ConfigureModel(builder);
+        ExercisePlan.ConfigureModel(builder);
         base.OnModelCreating(builder);
+        builder.HasDbFunction(typeof(ApplicationDbContext).GetMethod(nameof(IsUserInRole),
+                new[] { typeof(string), typeof(string) }))
+            .HasName("fnIsUserInRole");
+        builder.HasDbFunction(typeof(ApplicationDbContext).GetMethod(nameof(IsValidURL),
+                new[] { typeof(string) }))
+            .HasName("fnIsValidURL");
     }
 }
