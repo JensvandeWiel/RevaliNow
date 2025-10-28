@@ -49,4 +49,11 @@ public class ExercisesPerDayView
     public ApplicationUser Patient { get; set; }
 
     public ApplicationUser RevalidationDoctor { get; set; }*/
+    
+    public static void ConfigureModel(ModelBuilder builder)
+    {
+        builder.Entity<ExercisesPerDayView>()
+            .ToTable("vw_ExercisesPerDay", b => b.ExcludeFromMigrations())
+            .HasNoKey();
+    }
 }
