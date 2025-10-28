@@ -248,6 +248,41 @@ namespace RevaliNow.Server.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("RevaliNow.Server.Models.Exercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("VideoUrl")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Exercises", t =>
+                        {
+                            t.HasCheckConstraint("CK_Description_NotEmpty", "LEN([Description]) > 0");
+
+                            t.HasCheckConstraint("CK_Name_NotEmpty", "LEN([Name]) > 0");
+
+                            t.HasCheckConstraint("CK_VideoUrl_Valid", "dbo.fnIsValidURL([VideoUrl]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
                 {
                     b.Property<int>("Id")
