@@ -349,6 +349,35 @@ namespace RevaliNow.Server.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RevaliNow.Server.Models.FinishedExercise", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("CompletedFrequencyPerDay")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CompletionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ExercisePlanId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExercisePlanId");
+
+                    b.ToTable("FinishedExercises", t =>
+                        {
+                            t.HasCheckConstraint("CK_CompletedFrequencyPerDay_NotExceedPlanned", "dbo.fnIsCompletedFrequencyValid([ExercisePlanId], [CompletedFrequencyPerDay]) = 1");
+
+                            t.HasCheckConstraint("CK_CompletedFrequencyPerDay_Positive", "[CompletedFrequencyPerDay] > 0");
+                        });
+                });
+
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
                 {
                     b.Property<int>("Id")
@@ -465,6 +494,17 @@ namespace RevaliNow.Server.Migrations
                     b.Navigation("Patient");
 
                     b.Navigation("RevalidationDoctor");
+                });
+
+            modelBuilder.Entity("RevaliNow.Server.Models.FinishedExercise", b =>
+                {
+                    b.HasOne("RevaliNow.Server.Models.ExercisePlan", "ExercisePlan")
+                        .WithMany()
+                        .HasForeignKey("ExercisePlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ExercisePlan");
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
