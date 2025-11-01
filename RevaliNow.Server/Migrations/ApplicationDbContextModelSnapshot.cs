@@ -495,6 +495,39 @@ namespace RevaliNow.Server.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RevaliNow.Server.Models.Note", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("Notes", t =>
+                        {
+                            t.HasCheckConstraint("CK_Note_Content_NotEmpty", "LEN([Content]) > 0");
+
+                            t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
+                                .HasName("CK_PatientHasPatientRole2");
+                        });
+                });
+
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
                 {
                     b.Property<int>("Id")
@@ -528,7 +561,7 @@ namespace RevaliNow.Server.Migrations
                             t.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
 
                             t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
-                                .HasName("CK_PatientHasPatientRole2");
+                                .HasName("CK_PatientHasPatientRole3");
                         });
                 });
 
@@ -551,7 +584,7 @@ namespace RevaliNow.Server.Migrations
                             t.HasCheckConstraint("CK_PatientAndDoctorDiffer", "[PatientId] <> [RevalidationDoctorId]");
 
                             t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
-                                .HasName("CK_PatientHasPatientRole3");
+                                .HasName("CK_PatientHasPatientRole4");
 
                             t.HasCheckConstraint("CK_RevalidationDoctorHasDoctorRole", "dbo.fnIsUserInRole([RevalidationDoctorId], 'RevalidationDoctor') = 1")
                                 .HasName("CK_RevalidationDoctorHasDoctorRole2");
@@ -664,6 +697,17 @@ namespace RevaliNow.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("ExercisePlan");
+                });
+
+            modelBuilder.Entity("RevaliNow.Server.Models.Note", b =>
+                {
+                    b.HasOne("RevaliNow.Server.Models.ApplicationUser", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
