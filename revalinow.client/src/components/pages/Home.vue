@@ -2,15 +2,22 @@
 import {useUserStore} from "@/stores/user-store.ts";
 import {usePainIndicationStore} from "@/stores/pain-indication-store.ts";
 import {useExercisesStore} from "@/stores/exercises-store.ts";
+import {useAppointmentsStore} from "@/stores/appointments-store.ts";
 import {onMounted} from "vue";
 import PainIndicationsTable from "@/components/ui/PainIndicationsTable.vue";
 import ExercisesTable from "@/components/ui/ExercisesTable.vue";
+import NextAppointmentCard from "@/components/ui/NextAppointmentCard.vue";
 
 const userStore = useUserStore();
 const painIndicationsStore = usePainIndicationStore();
 const exercisesStore = useExercisesStore();
+const appointmentsStore = useAppointmentsStore();
 
 onMounted(async () => {
+  if (!appointmentsStore.isLoaded) {
+    await appointmentsStore.fetchNextAppointment();
+  }
+
   if (!painIndicationsStore.isLoaded) {
     await painIndicationsStore.fetchPainIndications({
       pageNumber: 1,
@@ -33,6 +40,15 @@ onMounted(async () => {
     <div class="card-body">
       <h2 class="card-title">Welkom bij RevaliNow, {{userStore.fullName}}!</h2>
       <p>Gebruik het menu aan de linkerkant om te navigeren.</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 flex-shrink-0">
+    <div class="card-body">
+      <NextAppointmentCard
+        :appointment="appointmentsStore.nextAppointment"
+        :isLoading="appointmentsStore.isLoading"
+      />
     </div>
   </div>
 
