@@ -104,12 +104,44 @@ export const useExercisesStore = defineStore('exercises', {
           pageNumber: this.currentPage,
           pageSize: this.pageSize,
         });
-        // Also invalidate the all assigned exercises view
-        this.clearAllAssignedExercises();
+        // Also refresh the all assigned exercises view with current filter
+        if (this.allAssignedHasBeenFetched) {
+          await this.fetchAllAssignedExercises({
+            pageNumber: this.allAssignedCurrentPage,
+            pageSize: this.allAssignedPageSize,
+            status: this.currentStatusFilter || undefined,
+          });
+        }
       } catch (e) {
         const error = e as AxiosError;
         this.error = error.message || 'Failed to complete exercise';
         console.error('Error completing exercise:', error);
+      } finally {
+        this.isRefreshing = false;
+      }
+    },
+
+    async uncompleteExercise(exercisePlanId: number) {
+      this.isRefreshing = true;
+      try {
+        await api.post(`api/v1/Exercises/${exercisePlanId}/uncomplete-today`);
+        // Refresh both views
+        await this.fetchTodayExercises({
+          pageNumber: this.currentPage,
+          pageSize: this.pageSize,
+        });
+        // Also refresh the all assigned exercises view with current filter
+        if (this.allAssignedHasBeenFetched) {
+          await this.fetchAllAssignedExercises({
+            pageNumber: this.allAssignedCurrentPage,
+            pageSize: this.allAssignedPageSize,
+            status: this.currentStatusFilter || undefined,
+          });
+        }
+      } catch (e) {
+        const error = e as AxiosError;
+        this.error = error.message || 'Failed to uncomplete exercise';
+        console.error('Error uncompleting exercise:', error);
       } finally {
         this.isRefreshing = false;
       }

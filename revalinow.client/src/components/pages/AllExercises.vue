@@ -61,15 +61,13 @@ const goToPage = async (pageNumber: number) => {
       <div class="card-body">
         <h1 class="card-title text-2xl">Mijn Oefeningen</h1>
         <p class="text-base-content/70">Bekijk alle jou toegewezen fysio-oefeningen</p>
+        <ExerciseFilter
+          :selected-status="selectedStatus"
+          :status-options="statusOptions"
+          @status-change="handleStatusChange"
+        />
       </div>
     </div>
-
-    <!-- Filter -->
-    <ExerciseFilter
-      :selected-status="selectedStatus"
-      :status-options="statusOptions"
-      @status-change="handleStatusChange"
-    />
 
     <!-- Loading State -->
     <LoadingState v-if="exercisesStore.isLoadingAllAssigned" message="Oefeningen laden..." />
@@ -93,6 +91,7 @@ const goToPage = async (pageNumber: number) => {
         :key="exercise.exercisePlanId"
         :exercise="exercise"
         :show-video="true"
+        :show-complete-buttons="true"
       />
     </div>
 

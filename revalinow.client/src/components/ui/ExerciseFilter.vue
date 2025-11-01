@@ -20,28 +20,26 @@ const filteredStatusLabel = computed(() => {
 </script>
 
 <template>
-  <div class="card bg-base-100">
-    <div class="card-body">
-      <h2 class="text-lg font-semibold mb-3">Filter op status</h2>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="option in statusOptions"
-          :key="option.value || 'all'"
-          @click="$emit('status-change', option.value)"
-          :class="[
+  <div>
+    <h2 class="text-lg font-semibold mb-3">Filter op status</h2>
+    <div class="flex flex-wrap gap-2">
+      <button
+        v-for="option in statusOptions"
+        :key="option.value || 'all'"
+        @click="$emit('status-change', option.value)"
+        :class="[
             'btn btn-sm',
             selectedStatus === option.value
               ? 'btn-primary'
               : 'btn-outline btn-primary'
           ]"
-        >
-          {{ option.label }}
-        </button>
-      </div>
-      <p class="text-sm text-base-content/60 mt-3">
-        Gekozen filter: <span class="font-semibold">{{ filteredStatusLabel }}</span>
-      </p>
+      >
+        {{ option.label }}
+      </button>
     </div>
+    <p class="text-sm text-base-content/60 mt-3">
+      Gekozen filter: <span class="font-semibold">{{ filteredStatusLabel }}</span>
+    </p>
   </div>
 </template>
 

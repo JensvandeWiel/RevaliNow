@@ -19,6 +19,7 @@ interface Emits {
   'go-to-page': [pageNumber: number];
   'change-page-size': [pageSize: number];
   'complete-exercise': [exercisePlanId: number];
+  'uncomplete-exercise': [exercisePlanId: number];
 }
 
 defineProps<Props>();
@@ -55,6 +56,7 @@ defineEmits<Emits>();
           :key="exercise.exercisePlanId"
           :exercise="exercise"
           @complete="$emit('complete-exercise', $event)"
+          @uncomplete="$emit('uncomplete-exercise', $event)"
         />
       </tbody>
     </table>

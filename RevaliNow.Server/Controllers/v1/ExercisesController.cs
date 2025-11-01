@@ -104,6 +104,36 @@ public class ExercisesController: ControllerBase
         return Ok();
     }
     
+    [HttpPost("{exercisePlanId}/uncomplete-today")]
+    public async Task<ActionResult> UncompleteOneExerciseToday(int exercisePlanId)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var exercisePlan = await _context.ExercisePlans
+            .FirstOrDefaultAsync((ep) => ep.Id == exercisePlanId && ep.PatientId == userId);
+        if (exercisePlan == null)
+        {
+            return NotFound();
+        }
+
+        var finishedExercise = await _context.FinishedExercises
+            .FirstOrDefaultAsync((fe) => fe.ExercisePlanId == exercisePlanId && fe.CompletionDate.Date == DateTime.UtcNow.Date);
+
+        if (finishedExercise == null)
+        {
+            return BadRequest("Exercise not completed for today.");
+        }
+
+        // Delete the finished exercise record
+        _context.FinishedExercises.Remove(finishedExercise);
+        await _context.SaveChangesAsync();
+        return Ok();
+    }
+    
     [HttpGet("all-assigned")]
     public ActionResult<PaginatedResponse<ExercisePerDayViewDTO>> GetAllAssignedExercises([FromQuery] GetAllAssignedExercisesRequest request)
     {

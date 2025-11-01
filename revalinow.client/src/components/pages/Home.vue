@@ -68,6 +68,7 @@ onMounted(async () => {
           @previous-page="exercisesStore.previousPage"
           @change-page-size="exercisesStore.changePageSize"
           @complete-exercise="exercisesStore.completeExercise"
+          @uncomplete-exercise="exercisesStore.uncompleteExercise"
         />
       </div>
     </div>

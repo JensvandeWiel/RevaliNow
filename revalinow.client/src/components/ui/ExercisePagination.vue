@@ -19,7 +19,7 @@ defineEmits<Emits>();
 </script>
 
 <template>
-  <div v-if="totalPages > 1" class="card bg-base-100">
+  <div class="card bg-base-100">
     <div class="card-body">
       <div class="flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="text-sm text-base-content/70">
