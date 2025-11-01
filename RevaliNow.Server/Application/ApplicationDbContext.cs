@@ -17,6 +17,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<FinishedExercise> FinishedExercises { get; set; }
     public DbSet<ExercisesPerDayView> ExercisesPerDay { get; set; }
     public DbSet<PatientRevalidationDoctor> PatientRevalidationDoctors { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
     
     public static bool IsUserInRole(string userId, string roleName) => throw new NotSupportedException();
 
@@ -30,6 +31,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         FinishedExercise.ConfigureModel(builder);
         ExercisesPerDayView.ConfigureModel(builder);
         PatientRevalidationDoctor.ConfigureModel(builder);
+        Appointment.ConfigureModel(builder);
         base.OnModelCreating(builder);
         builder.HasDbFunction(typeof(ApplicationDbContext).GetMethod(nameof(IsUserInRole),
                 new[] { typeof(string), typeof(string) }))
