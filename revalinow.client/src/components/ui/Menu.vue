@@ -36,6 +36,7 @@ onMounted(async () => {
       <MenuLink to="/" label="Dashboard" />
       <MenuLink to="/oefeningen" label="Mijn Oefeningen" />
       <MenuLink to="/pijnmonitoring" label="Pijnmonitoring" />
+      <MenuLink to="/activiteiten" label="Activiteiten" />
       <MenuItem end>
         <button @click="authStore.logout(router)">
           <LogOut class="w-5 h-5" />
