@@ -103,4 +103,86 @@ public class ExercisesController: ControllerBase
         await _context.SaveChangesAsync();
         return Ok();
     }
+    
+    [HttpGet("all-assigned")]
+    public ActionResult<PaginatedResponse<ExercisePerDayViewDTO>> GetAllAssignedExercises([FromQuery] GetAllAssignedExercisesRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+        
+        // Get all exercise plans for this patient (current and future)
+        var query = _context.ExercisePlans
+            .Where(ep => ep.PatientId == userId && ep.EndDate >= DateTime.UtcNow.Date)
+            .Select(ep => new
+            {
+                ExercisePlan = ep,
+                CompletedToday = (uint)(_context.FinishedExercises
+                    .Where(fe => fe.ExercisePlanId == ep.Id && fe.CompletionDate.Date == DateTime.UtcNow.Date)
+                    .Sum(fe => (long?)fe.CompletedFrequencyPerDay) ?? 0)
+            })
+            .Select(x => new ExercisesPerDayView
+            {
+                ExercisePlanId = x.ExercisePlan.Id,
+                PatientId = x.ExercisePlan.PatientId,
+                ExerciseId = x.ExercisePlan.Exercise.Id,
+                Name = x.ExercisePlan.Exercise.Name,
+                Description = x.ExercisePlan.Exercise.Description,
+                VideoUrl = x.ExercisePlan.Exercise.VideoUrl,
+                RevalidationDoctorId = x.ExercisePlan.RevalidationDoctorId,
+                Date = DateTime.UtcNow.Date,
+                Repetitions = x.ExercisePlan.Repetitions,
+                Sets = x.ExercisePlan.Sets,
+                FrequencyPerDay = x.ExercisePlan.FrequencyPerDay,
+                Notes = x.ExercisePlan.Notes,
+                StartDate = x.ExercisePlan.StartDate,
+                EndDate = x.ExercisePlan.EndDate,
+                FrequencyCompletedCount = x.CompletedToday,
+                IsCompleted = x.CompletedToday >= x.ExercisePlan.FrequencyPerDay
+            });
+
+        // Apply status filter
+        if (!string.IsNullOrEmpty(request.Status))
+        {
+            if (request.Status.Equals("completed", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(ep => ep.IsCompleted);
+            }
+            else if (request.Status.Equals("pending", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(ep => !ep.IsCompleted);
+            }
+        }
+
+        // Sort by start date (oldest first)
+        query = query.OrderBy(ep => ep.StartDate).ThenBy(ep => ep.ExercisePlanId);
+
+        var response = new PaginatedResponse<ExercisesPerDayView>(query, request.PageNumber, request.PageSize).ToDto((epdv) => new ExercisePerDayViewDTO
+        {
+            ExercisePlanId = epdv.ExercisePlanId,
+            PatientId = epdv.PatientId,
+            ExerciseId = epdv.ExerciseId,
+            Name = epdv.Name,
+            Description = epdv.Description,
+            VideoUrl = epdv.VideoUrl,
+            RevalidationDoctorId = epdv.RevalidationDoctorId,
+            Date = epdv.Date,
+            Repetitions = epdv.Repetitions,
+            Sets = epdv.Sets,
+            FrequencyPerDay = epdv.FrequencyPerDay,
+            Notes = epdv.Notes,
+            StartDate = epdv.StartDate,
+            EndDate = epdv.EndDate,
+            FrequencyCompletedCount = epdv.FrequencyCompletedCount,
+            IsCompleted = epdv.IsCompleted
+        });
+        return Ok(response);
+    }
 }

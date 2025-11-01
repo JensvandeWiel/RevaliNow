@@ -3,25 +3,36 @@ import {type AxiosError} from 'axios';
 import type {
   ExercisePerDayViewDto,
   PaginatedGetToDoExercisesCurrentDayResponse,
-  GetToDoExercisesCurrentDayRequest
+  GetToDoExercisesCurrentDayRequest,
+  GetAllAssignedExercisesRequest,
+  PaginatedGetAllAssignedExercisesResponse
 } from '@/types/exercise';
 import api from "@/lib/axios.ts";
 
 export const useExercisesStore = defineStore('exercises', {
   state: () => ({
     exercises: [] as ExercisePerDayViewDto[],
+    allAssignedExercises: [] as ExercisePerDayViewDto[],
     currentPage: 1,
     pageSize: 10,
     totalCount: 0,
     totalPages: 0,
+    allAssignedCurrentPage: 1,
+    allAssignedPageSize: 10,
+    allAssignedTotalCount: 0,
+    allAssignedTotalPages: 0,
     isLoading: false,
+    isLoadingAllAssigned: false,
     isRefreshing: false,
     error: null as string | null,
     hasBeenFetched: false,
+    allAssignedHasBeenFetched: false,
+    currentStatusFilter: null as string | null,
   }),
 
   getters: {
     isLoaded: (state) => state.hasBeenFetched,
+    allAssignedIsLoaded: (state) => state.allAssignedHasBeenFetched,
   },
 
   actions: {
@@ -88,11 +99,13 @@ export const useExercisesStore = defineStore('exercises', {
       this.isRefreshing = true;
       try {
         await api.post(`api/v1/Exercises/${exercisePlanId}/complete-one-today`);
-        // Refresh the exercises after completing one - keep showing old data until new is loaded
+        // Invalidate both today's exercises and all assigned exercises
         await this.fetchTodayExercises({
           pageNumber: this.currentPage,
           pageSize: this.pageSize,
         });
+        // Also invalidate the all assigned exercises view
+        this.clearAllAssignedExercises();
       } catch (e) {
         const error = e as AxiosError;
         this.error = error.message || 'Failed to complete exercise';
@@ -100,6 +113,91 @@ export const useExercisesStore = defineStore('exercises', {
       } finally {
         this.isRefreshing = false;
       }
+    },
+
+    async fetchAllAssignedExercises(request: GetAllAssignedExercisesRequest) {
+      this.isLoadingAllAssigned = true;
+      this.error = null;
+
+      try {
+        const response = await api.get<PaginatedGetAllAssignedExercisesResponse>(
+          'api/v1/Exercises/all-assigned',
+          {
+            params: {
+              pageNumber: request.pageNumber,
+              pageSize: request.pageSize,
+              status: request.status || undefined,
+            },
+          }
+        );
+        this.allAssignedExercises = response.data.items;
+        this.allAssignedCurrentPage = response.data.currentPage;
+        this.allAssignedPageSize = response.data.pageSize;
+        this.allAssignedTotalCount = response.data.totalItems;
+        this.allAssignedTotalPages = response.data.totalPages;
+        this.allAssignedHasBeenFetched = true;
+        this.currentStatusFilter = request.status || null;
+      } catch (e) {
+        const error = e as AxiosError;
+        this.error = error.message || 'Failed to fetch assigned exercises';
+        console.error('Error fetching assigned exercises:', error);
+      } finally {
+        this.isLoadingAllAssigned = false;
+      }
+    },
+
+    async goToPageAllAssigned(pageNumber: number, status?: string) {
+      if (pageNumber < 1 || pageNumber > this.allAssignedTotalPages) {
+        return;
+      }
+      await this.fetchAllAssignedExercises({
+        pageNumber,
+        pageSize: this.allAssignedPageSize,
+        status,
+      });
+    },
+
+    async nextPageAllAssigned() {
+      if (this.allAssignedCurrentPage < this.allAssignedTotalPages) {
+        await this.goToPageAllAssigned(this.allAssignedCurrentPage + 1, this.currentStatusFilter || undefined);
+      }
+    },
+
+    async previousPageAllAssigned() {
+      if (this.allAssignedCurrentPage > 1) {
+        await this.goToPageAllAssigned(this.allAssignedCurrentPage - 1, this.currentStatusFilter || undefined);
+      }
+    },
+
+    async changePageSizeAllAssigned(pageSize: number, status?: string) {
+      this.allAssignedPageSize = pageSize;
+      await this.fetchAllAssignedExercises({
+        pageNumber: 1,
+        pageSize,
+        status,
+      });
+    },
+
+    async filterByStatus(status: string | null) {
+      await this.fetchAllAssignedExercises({
+        pageNumber: 1,
+        pageSize: this.allAssignedPageSize,
+        status: status || undefined,
+      });
+    },
+
+    invalidateTodayExercises() {
+      this.clearExercises();
+    },
+
+    clearAllAssignedExercises() {
+      this.allAssignedExercises = [];
+      this.allAssignedCurrentPage = 1;
+      this.allAssignedTotalCount = 0;
+      this.allAssignedTotalPages = 0;
+      this.error = null;
+      this.allAssignedHasBeenFetched = false;
+      this.currentStatusFilter = null;
     },
 
     clearExercises() {

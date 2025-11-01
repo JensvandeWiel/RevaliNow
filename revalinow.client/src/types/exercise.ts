@@ -30,3 +30,16 @@ export type GetToDoExercisesCurrentDayRequest = {
   pageSize: number;
 };
 
+export type GetAllAssignedExercisesRequest = {
+  pageNumber: number;
+  pageSize: number;
+  status?: string;
+};
+
+export type PaginatedGetAllAssignedExercisesResponse = {
+  items: ExercisePerDayViewDto[];
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+};

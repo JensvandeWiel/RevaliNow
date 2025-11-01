@@ -5,7 +5,7 @@ const props = defineProps<{ to: string; label: string; isTitle?: boolean, class?
 
 <template>
   <li :class="props.end ? 'mt-auto' : ''">
-    <RouterLink :to="props.to" active-class="menu-active" :class="cn(props.isTitle ? 'menu-title' : '', props.class)">
+    <RouterLink :to="props.to" active-class="menu-active" :exact-active-class="props.to === '/' ? 'menu-active' : ''" :class="cn(props.isTitle ? 'menu-title' : '', props.class)">
       {{ props.label }}
     </RouterLink>
   </li>
@@ -13,4 +13,3 @@ const props = defineProps<{ to: string; label: string; isTitle?: boolean, class?
 
 <style scoped>
 </style>
-

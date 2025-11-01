@@ -34,6 +34,7 @@ onMounted(async () => {
     <ul class="menu menu-vertical gap-1 w-full h-full">
       <MenuLink to="/" label="RevaliNow" class="text-base-content text-xl" isTitle />
       <MenuLink to="/" label="Dashboard" />
+      <MenuLink to="/oefeningen" label="Mijn Oefeningen" />
       <MenuItem end>
         <button @click="authStore.logout(router)">
           <LogOut class="w-5 h-5" />
