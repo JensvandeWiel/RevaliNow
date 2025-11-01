@@ -34,7 +34,7 @@ public class AppointmentSeeder: ExcelBasedSeeder
             var dateStr = row.Cell(4).GetString()?.Trim() ?? string.Empty;
             var durationStr = row.Cell(5).GetString()?.Trim() ?? string.Empty;
             var appointmentType = row.Cell(6).GetString()?.Trim() ?? string.Empty;
-            var patientOldIdStr = row.Cell(1).GetString()?.Trim() ?? string.Empty;
+            var patientOldIdStr = row.Cell(2).GetString()?.Trim() ?? string.Empty;
             var doctorOldIdStr = row.Cell(3).GetString()?.Trim() ?? string.Empty;
             var status = row.Cell(7).GetString()?.Trim() ?? string.Empty;
             

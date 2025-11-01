@@ -56,4 +56,61 @@ public class AppointmentsController: ControllerBase
 
         return Ok(appointmentDto);
     }
+
+    [HttpGet("future")]
+    public async Task<ActionResult<PaginatedResponse<AppointmentDTO>>> GetFutureAppointments([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var appointmentsQuery = _context.Appointments
+            .Where(a => a.PatientId == userId && a.Date > DateTime.UtcNow)
+            .Where(a => a.Status == "Scheduled")
+            .OrderBy(a => a.Date);
+
+        var paginatedAppointments = new PaginatedResponse<Appointment>(appointmentsQuery, pageNumber, pageSize)
+            .ToDto(a => new AppointmentDTO
+            {
+                Id = a.Id,
+                Date = a.Date,
+                DurationInMinutes = a.DurationInMinutes,
+                AppointmentType = a.AppointmentType,
+                PatientId = a.PatientId,
+                RevalidationDoctorId = a.RevalidationDoctorId,
+                Status = a.Status
+            });
+
+        return Ok(paginatedAppointments);
+    }
+
+    [HttpGet("past")]
+    public async Task<ActionResult<PaginatedResponse<AppointmentDTO>>> GetPastAppointments([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var appointmentsQuery = _context.Appointments
+            .Where(a => a.PatientId == userId && a.Date <= DateTime.UtcNow)
+            .OrderByDescending(a => a.Date);
+
+        var paginatedAppointments = new PaginatedResponse<Appointment>(appointmentsQuery, pageNumber, pageSize)
+            .ToDto(a => new AppointmentDTO
+            {
+                Id = a.Id,
+                Date = a.Date,
+                DurationInMinutes = a.DurationInMinutes,
+                AppointmentType = a.AppointmentType,
+                PatientId = a.PatientId,
+                RevalidationDoctorId = a.RevalidationDoctorId,
+                Status = a.Status
+            });
+
+        return Ok(paginatedAppointments);
+    }
 }

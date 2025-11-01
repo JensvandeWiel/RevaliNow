@@ -29,8 +29,8 @@ namespace RevaliNow.Server.Migrations
                     END
                     
                     -- If all dates are valid, insert the records
-                    INSERT INTO [dbo].[Appointments] ([Date], [DurationInMinutes], [AppointmentType], [PatientId], [RevalidationDoctorId])
-                    SELECT [Date], [DurationInMinutes], [AppointmentType], [PatientId], [RevalidationDoctorId]
+                    INSERT INTO [dbo].[Appointments] ([Date], [DurationInMinutes], [AppointmentType], [PatientId], [RevalidationDoctorId], [Status])
+                    SELECT [Date], [DurationInMinutes], [AppointmentType], [PatientId], [RevalidationDoctorId], [Status]
                     FROM inserted;
                 END
             ");

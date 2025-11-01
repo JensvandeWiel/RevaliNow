@@ -8,6 +8,7 @@ import Login from "@/components/pages/Login.vue";
 import AllExercises from "@/components/pages/AllExercises.vue";
 import PainMonitoring from "@/components/pages/PainMonitoring.vue";
 import NotesPage from "@/components/pages/NotesPage.vue";
+import AppointmentsPage from "@/components/pages/AppointmentsPage.vue";
 import {useAuthStore} from "@/stores/auth-store.ts";
 import {useUserStore} from "@/stores/user-store.ts";
 import AppLayout from "@/components/layouts/AppLayout.vue";
@@ -21,6 +22,7 @@ const routes = [
       {path: 'oefeningen', component: AllExercises, meta: {requiresAuth: true}, name: 'Mijn Oefeningen'},
       {path: 'pijnmonitoring', component: PainMonitoring, meta: {requiresAuth: true}, name: 'Pijnmonitoring'},
       {path: 'activiteiten', component: NotesPage, meta: {requiresAuth: true}, name: 'Activiteiten'},
+      {path: 'afspraken', component: AppointmentsPage, meta: {requiresAuth: true}, name: 'Mijn Afspraken'},
     ]
   },
 

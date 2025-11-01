@@ -37,13 +37,13 @@ onMounted(async () => {
       <MenuLink to="/oefeningen" label="Mijn Oefeningen" />
       <MenuLink to="/pijnmonitoring" label="Pijnmonitoring" />
       <MenuLink to="/activiteiten" label="Activiteiten" />
+      <MenuLink to="/afspraken" label="Mijn Afspraken" />
       <MenuItem end>
         <button @click="authStore.logout(router)">
           <LogOut class="w-5 h-5" />
           Log Uit
         </button>
       </MenuItem>
-
     </ul>
     <div class="flex items-center gap-3 min-w-0 p-4 max-w-full">
       <div class="bg-base-200 w-10 h-10 flex items-center justify-center text-xl rounded-lg flex-shrink-0">
@@ -63,5 +63,4 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-
 </style>
