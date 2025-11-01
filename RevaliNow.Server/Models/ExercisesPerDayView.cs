@@ -10,17 +10,17 @@ public class ExercisesPerDayView
     
     public int ExercisePlanId { get; set; }
     
-    public string PatientId { get; set; }
+    public required string PatientId { get; set; }
     
     public int ExerciseId { get; set; }
     
-    public string Name { get; set; }
+    public required string Name { get; set; }
     
-    public string Description { get; set; }
+    public required string Description { get; set; }
     
-    public string VideoUrl { get; set; }
+    public required string VideoUrl { get; set; }
     
-    public string RevalidationDoctorId { get; set; }
+    public required string RevalidationDoctorId { get; set; }
     
     public DateTime Date { get; set; }
     

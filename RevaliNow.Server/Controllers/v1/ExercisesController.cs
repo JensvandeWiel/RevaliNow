@@ -1,0 +1,106 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RevaliNow.Server.Application;
+using RevaliNow.Server.DTO;
+using RevaliNow.Server.Models;
+using RevaliNow.Server.Requests;
+
+namespace RevaliNow.Server.Controllers.v1;
+
+[ApiController]
+[Route("api/v1/[controller]")]
+[Authorize(Roles = nameof(ApplicationRoles.Patient))]
+public class ExercisesController: ControllerBase
+{
+    private readonly ILogger<ExercisesController> _logger;
+    private ApplicationDbContext _context;
+    private UserManager<ApplicationUser> _userManager;
+
+    public ExercisesController(ILogger<ExercisesController> logger, ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+    {
+        _logger = logger;
+        _context = context;
+        _userManager = userManager;
+    }
+    
+    [HttpGet("todo/current-day")]
+    public ActionResult<PaginatedResponse<ExercisePerDayViewDTO>> GetToDoExercisesCurrentDay(GetToDoExercisesCurrentDayRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+        
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+        
+        var query = _context.ExercisesPerDay.Where((epdv) => epdv.PatientId == userId && epdv.Date == DateTime.UtcNow.Date && !epdv.IsCompleted)
+            .OrderBy(epdv => epdv.FrequencyCompletedCount);
+        var response = new PaginatedResponse<ExercisesPerDayView>(query, request.PageNumber, request.PageSize).ToDto((epdv) => new ExercisePerDayViewDTO
+        {
+            ExercisePlanId = epdv.ExercisePlanId,
+            PatientId = epdv.PatientId,
+            ExerciseId = epdv.ExerciseId,
+            Name = epdv.Name,
+            Description = epdv.Description,
+            VideoUrl = epdv.VideoUrl,
+            RevalidationDoctorId = epdv.RevalidationDoctorId,
+            Date = epdv.Date,
+            Repetitions = epdv.Repetitions,
+            Sets = epdv.Sets,
+            FrequencyPerDay = epdv.FrequencyPerDay,
+            Notes = epdv.Notes,
+            StartDate = epdv.StartDate,
+            EndDate = epdv.EndDate,
+            FrequencyCompletedCount = epdv.FrequencyCompletedCount,
+            IsCompleted = epdv.IsCompleted
+        });
+        return Ok(response);
+    }
+    
+    [HttpPost("{exercisePlanId}/complete-one-today")]
+    public async Task<ActionResult> CompleteOneExerciseToday(int exercisePlanId)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var exercisePerDay = await _context.ExercisesPerDay
+            .FirstOrDefaultAsync((epdv) => epdv.PatientId == userId && epdv.Date == DateTime.UtcNow.Date && epdv.ExercisePlanId == exercisePlanId);
+        if (exercisePerDay == null)
+        {
+            return NotFound();
+        }
+        
+        if (exercisePerDay.IsCompleted)
+            return BadRequest("Exercise already completed for today.");
+
+        var finishedExercise = await _context.FinishedExercises
+            .FirstOrDefaultAsync((fe) => fe.ExercisePlanId == exercisePlanId && fe.CompletionDate.Date == DateTime.UtcNow.Date);
+
+        if (finishedExercise == null)
+        {
+            var newFinishedExercise = new FinishedExercise
+            {
+                ExercisePlanId = exercisePlanId,
+                CompletionDate = DateTime.Now,
+                CompletedFrequencyPerDay = 1
+            };
+            
+            _context.FinishedExercises.Add(newFinishedExercise);
+            await _context.SaveChangesAsync();
+            return Ok();
+        }
+        
+        finishedExercise.CompletedFrequencyPerDay += 1;
+        await _context.SaveChangesAsync();
+        return Ok();
+    }
+}

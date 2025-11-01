@@ -7,7 +7,7 @@ public class FinishedExercise
     public int Id { get; set; }
     
     public int ExercisePlanId { get; set; }
-    public ExercisePlan ExercisePlan { get; set; }
+    public ExercisePlan? ExercisePlan { get; set; }
     
     public required DateTime CompletionDate { get; set; } = DateTime.Now;
     

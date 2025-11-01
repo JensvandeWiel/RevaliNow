@@ -30,24 +30,24 @@ const canGoPrevious = computed(() => props.currentPage > 1);
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex flex-col h-full gap-4">
     <!-- Loading State -->
-    <div v-if="isLoading" class="flex justify-center items-center py-8">
+    <div v-if="isLoading" class="flex justify-center items-center py-8 flex-1">
       <span class="loading loading-spinner loading-lg"></span>
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="totalCount === 0" class="text-center py-8">
+    <div v-else-if="totalCount === 0" class="text-center py-8 flex-1">
       <p class="text-gray-500">{{ emptyMessage }}</p>
     </div>
 
-    <!-- Table Slot -->
-    <div v-else class="overflow-x-auto">
+    <!-- Table Slot - Scrollable -->
+    <div v-else class="overflow-auto flex-1">
       <slot />
     </div>
 
-    <!-- Pagination Controls -->
-    <div v-if="!isLoading && totalCount > 0" class="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border- px-2">
+    <!-- Pagination Controls - Always Visible -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-gray-300 px-2 flex-shrink-0">
       <!-- Page Size Selector -->
       <div class="flex items-center gap-2">
         <select
