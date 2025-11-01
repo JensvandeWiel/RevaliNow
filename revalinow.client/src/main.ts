@@ -6,6 +6,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 import Home from "@/components/pages/Home.vue";
 import Login from "@/components/pages/Login.vue";
 import AllExercises from "@/components/pages/AllExercises.vue";
+import PainMonitoring from "@/components/pages/PainMonitoring.vue";
 import {useAuthStore} from "@/stores/auth-store.ts";
 import {useUserStore} from "@/stores/user-store.ts";
 import AppLayout from "@/components/layouts/AppLayout.vue";
@@ -17,6 +18,7 @@ const routes = [
     children: [
       {path: '', component: Home, meta: {requiresAuth: true}, name: 'Thuis'},
       {path: 'oefeningen', component: AllExercises, meta: {requiresAuth: true}, name: 'Mijn Oefeningen'},
+      {path: 'pijnmonitoring', component: PainMonitoring, meta: {requiresAuth: true}, name: 'Pijnmonitoring'},
     ]
   },
 

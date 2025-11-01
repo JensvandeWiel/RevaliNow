@@ -35,7 +35,7 @@ onMounted(async () => {
 </script>
 
 <template>
-<div class="flex flex-col gap-4 h-full">
+<div class="flex flex-col gap-4 h-full overflow-y-auto pb-4">
   <div class="card bg-base-100 h-32 flex-shrink-0">
     <div class="card-body">
       <h2 class="card-title">Welkom bij RevaliNow, {{userStore.fullName}}!</h2>
@@ -52,8 +52,8 @@ onMounted(async () => {
     </div>
   </div>
 
-  <div class="card bg-base-100 flex flex-col overflow-hidden min-h-96">
-    <div class="card-body flex flex-col h-full overflow-auto">
+  <div class="card bg-base-100">
+    <div class="card-body flex flex-col h-full">
       <h2 class="card-title">Geplande oefeningen voor vandaag</h2>
 
       <div class="overflow-auto flex-1">
@@ -74,9 +74,9 @@ onMounted(async () => {
     </div>
   </div>
 
-  <div class="card bg-base-100 flex flex-col overflow-hidden min-h-96">
-    <div class="card-body flex flex-col h-full overflow-auto">
-      <h2 class="card-title">Pijnregistraties</h2>
+  <div class="card bg-base-100">
+    <div class="card-body flex flex-col h-full">
+      <h2 class="card-title">Recente pijnregistraties</h2>
 
       <div class="overflow-auto flex-1">
         <PainIndicationsTable

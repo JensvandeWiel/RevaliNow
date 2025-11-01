@@ -20,7 +20,7 @@ public class PainIndication
     public int PainLevel { get; set; }
     
     [StringLength(250)]
-    public string Explanation { get; set; }
+    public string? Explanation { get; set; }
     
     public static void ConfigureModel(ModelBuilder builder)
     {
@@ -29,7 +29,6 @@ public class PainIndication
             {
                 b.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
                 b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
-                b.HasCheckConstraint("CK_ExplanationNotEmpty", "LEN([Explanation]) > 0");
             });
     }
 }

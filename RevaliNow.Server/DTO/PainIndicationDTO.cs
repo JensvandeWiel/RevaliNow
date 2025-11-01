@@ -6,5 +6,5 @@ public class PainIndicationDTO
     public required string PatientId { get; set; }
     public DateTime CreatedAt { get; set; }
     public int PainLevel { get; set; }
-    public required string Explanation { get; set; }
+    public string? Explanation { get; set; }
 }

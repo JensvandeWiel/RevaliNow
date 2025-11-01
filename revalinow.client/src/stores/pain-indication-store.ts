@@ -83,6 +83,36 @@ export const usePainIndicationStore = defineStore('painIndication', {
       });
     },
 
+    async createPainIndication(painLevel: number, explanation?: string) {
+      this.isLoading = true;
+      this.error = null;
+
+      try {
+        const response = await api.post<PainIndication>(
+          'api/v1/PainIndications',
+          {
+            painLevel,
+            explanation: explanation || null,
+          }
+        );
+
+        // Refresh the list to show the new pain indication
+        await this.fetchPainIndications({
+          pageNumber: 1,
+          pageSize: this.pageSize,
+        });
+
+        return response.data;
+      } catch (e) {
+        const error = e as AxiosError;
+        this.error = error.message || 'Failed to create pain indication';
+        console.error('Error creating pain indication:', error);
+        throw error;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
     clearPainIndications() {
       this.painIndications = [];
       this.currentPage = 1;

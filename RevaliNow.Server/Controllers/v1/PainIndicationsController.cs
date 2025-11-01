@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Extensions;
 using RevaliNow.Server.Application;
 using RevaliNow.Server.DTO;
@@ -53,5 +54,48 @@ public class PainIndicationsController: ControllerBase
             PatientId = pi.PatientId
         });
         return Ok(response);
+    }
+
+    /// <summary>
+    /// Creates a new pain indication for the authenticated patient.
+    /// </summary>
+    [HttpPost]
+    public async Task<ActionResult<PainIndicationDTO>> Create([FromBody] CreatePainIndicationRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userId = _userManager.GetUserId(User);
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+        
+        if (request.Explanation == "")
+        {
+            request.Explanation = null;
+        }
+
+        var painIndication = new PainIndication
+        {
+            PatientId = userId,
+            PainLevel = request.PainLevel,
+            Explanation = request.Explanation,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.PainIndications.Add(painIndication);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(Get), new { id = painIndication.Id }, new PainIndicationDTO
+        {
+            Id = painIndication.Id,
+            CreatedAt = painIndication.CreatedAt,
+            PainLevel = painIndication.PainLevel,
+            Explanation = painIndication.Explanation,
+            PatientId = painIndication.PatientId
+        });
     }
 }

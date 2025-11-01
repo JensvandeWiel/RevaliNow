@@ -507,7 +507,6 @@ namespace RevaliNow.Server.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Explanation")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -526,8 +525,6 @@ namespace RevaliNow.Server.Migrations
 
                     b.ToTable("PainIndications", t =>
                         {
-                            t.HasCheckConstraint("CK_ExplanationNotEmpty", "LEN([Explanation]) > 0");
-
                             t.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
 
                             t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
