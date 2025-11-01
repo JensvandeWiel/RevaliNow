@@ -33,11 +33,9 @@ onMounted(async () => {
     <PainIndicationChart
       :pain-indications="painIndicationsStore.painIndications"
     />
-
-    <!-- Pain Indications Table -->
-    <div class="card bg-base-100 flex flex-col overflow-hidden flex-1">
-      <div class="card-body flex flex-col h-full overflow-auto">
-        <h2 class="card-title">Alle pijnregistraties</h2>
+    <div class="card bg-base-100">
+      <div class="card-body flex flex-col h-full">
+        <h2 class="card-title">Recente pijnregistraties</h2>
 
         <div class="overflow-auto flex-1">
           <PainIndicationsTable
@@ -52,25 +50,6 @@ onMounted(async () => {
             @change-page-size="painIndicationsStore.changePageSize"
           />
         </div>
-      </div>
-    </div>
-  </div>
-  <div class="card bg-base-100">
-    <div class="card-body flex flex-col h-full">
-      <h2 class="card-title">Recente pijnregistraties</h2>
-
-      <div class="overflow-auto flex-1">
-        <PainIndicationsTable
-          :indications="painIndicationsStore.painIndications"
-          :isLoading="painIndicationsStore.isLoading"
-          :currentPage="painIndicationsStore.currentPage"
-          :totalPages="painIndicationsStore.totalPages"
-          :pageSize="painIndicationsStore.pageSize"
-          :totalCount="painIndicationsStore.totalCount"
-          @next-page="painIndicationsStore.nextPage"
-          @previous-page="painIndicationsStore.previousPage"
-          @change-page-size="painIndicationsStore.changePageSize"
-        />
       </div>
     </div>
   </div>
