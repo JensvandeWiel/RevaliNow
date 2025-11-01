@@ -5,7 +5,7 @@ import type {
   LoginRequestBody,
   AccessTokenResponse, RefreshRequestBody
 } from "@/types/auth.ts";
-import { useUserStore } from "@/stores/user-store";
+import {$ResetPinia} from "@/lib/pinia.ts";
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -89,9 +89,9 @@ export const useAuthStore = defineStore('auth', {
       }
       this.clearTokens();
 
-      // Clear user data on logout
-      const userStore = useUserStore();
-      userStore.clearUser();
+      // Clear all stores
+      // @ts-expect-error -- adding 'all' method dynamically
+      $ResetPinia().all()
 
       await this.redirectToLogin(router);
       return response;

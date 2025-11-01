@@ -33,7 +33,7 @@ onMounted(async () => {
   <aside class="w-1/6 m-4 bg-base-100 rounded-box flex flex-col">
     <ul class="menu menu-vertical gap-1 w-full h-full">
       <MenuLink to="/" label="RevaliNow" class="text-base-content text-xl" isTitle />
-
+      <MenuLink to="/" label="Dashboard" />
       <MenuItem end>
         <button @click="authStore.logout(router)">
           <LogOut class="w-5 h-5" />

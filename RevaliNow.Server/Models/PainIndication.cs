@@ -13,7 +13,7 @@ public class PainIndication
     [ForeignKey(nameof(Patient))]
     public string PatientId { get; set; }
 
-    public ApplicationUser Patient { get; set; }
+    public ApplicationUser? Patient { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
