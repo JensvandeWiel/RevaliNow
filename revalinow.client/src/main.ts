@@ -12,19 +12,21 @@ import AppointmentsPage from "@/components/pages/AppointmentsPage.vue";
 import {useAuthStore} from "@/stores/auth-store.ts";
 import {useUserStore} from "@/stores/user-store.ts";
 import AppLayout from "@/components/layouts/AppLayout.vue";
+import WrongRolePage from "@/components/pages/WrongRolePage.vue";
 
 
 const routes = [
   {path: '/',
     component: AppLayout,
     children: [
-      {path: '', component: Home, meta: {requiresAuth: true}, name: 'Thuis'},
-      {path: 'oefeningen', component: AllExercises, meta: {requiresAuth: true}, name: 'Mijn Oefeningen'},
-      {path: 'pijnmonitoring', component: PainMonitoring, meta: {requiresAuth: true}, name: 'Pijnmonitoring'},
-      {path: 'activiteiten', component: NotesPage, meta: {requiresAuth: true}, name: 'Activiteiten'},
-      {path: 'afspraken', component: AppointmentsPage, meta: {requiresAuth: true}, name: 'Mijn Afspraken'},
+      {path: '', component: Home, meta: {requiresAuth: true, requiresOneOfRoles: ['Patient']}, name: 'Thuis'},
+      {path: 'oefeningen', component: AllExercises, meta: {requiresAuth: true, requiresOneOfRoles: ['Patient']}, name: 'Mijn Oefeningen'},
+      {path: 'pijnmonitoring', component: PainMonitoring, meta: {requiresAuth: true, requiresOneOfRoles: ['Patient']}, name: 'Pijnmonitoring'},
+      {path: 'activiteiten', component: NotesPage, meta: {requiresAuth: true, requiresOneOfRoles: ['Patient']}, name: 'Activiteiten'},
+      {path: 'afspraken', component: AppointmentsPage, meta: {requiresAuth: true, requiresOneOfRoles: ['Patient']}, name: 'Mijn Afspraken'},
     ]
   },
+  {path: '/wrongrole', component: WrongRolePage},
 
   {path: '/login', component: Login, meta: {requiresAuth: false}, name: 'Inloggen'},
   {path: '/:pathMatch(.*)*', redirect: '/'},
@@ -50,14 +52,9 @@ router.beforeEach(async (to, _, next) => {
     return next('/login');
   }
 
-  // 2) Roles check (runs after auth check)
+  // 2) Roles check (only if requiresAuth is true AND we're authenticated)
   const requiredRoles = to.meta['requiresOneOfRoles'] as string[] | undefined;
-  if (requiredRoles && requiredRoles.length > 0) {
-    // Ensure user is authenticated before attempting to fetch user info
-    if (!authStore.isAuthenticated) {
-      return next('/login');
-    }
-
+  if (to.meta['requiresAuth'] && requiredRoles && requiredRoles.length > 0) {
     const userStore = useUserStore();
 
     try {
@@ -71,7 +68,10 @@ router.beforeEach(async (to, _, next) => {
     const hasRequiredRole = requiredRoles.some(r => userRoles.includes(r));
 
     if (!hasRequiredRole) {
-      return next('/');
+      // If user doesn't have role and isn't already on wrongrole page, go there
+      if (to.path !== '/wrongrole') {
+        return next('/wrongrole');
+      }
     }
   }
 
