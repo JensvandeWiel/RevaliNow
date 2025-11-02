@@ -59,6 +59,7 @@ const handleSubmit = async () => {
 
         <Button
           type="submit"
+          variant="primary"
           :disabled="isSubmitting"
           class="w-full"
         >

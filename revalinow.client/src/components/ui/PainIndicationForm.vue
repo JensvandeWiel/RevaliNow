@@ -86,7 +86,7 @@ const painLevelColor = (level: number): string => {
           </label>
 
           <div :class="['py-3 px-4 rounded-lg text-center mb-4', painLevelColor(painLevel)]">
-            <p class="text-white font-semibold">{{ painLevelDescription(painLevel) }}</p>
+            <p class="font-semibold text-black">{{ painLevelDescription(painLevel) }}</p>
           </div>
 
           <input

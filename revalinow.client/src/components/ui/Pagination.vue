@@ -63,7 +63,7 @@ const canGoPrevious = computed(() => props.currentPage > 1);
       </div>
 
       <!-- Page Info -->
-      <div class="text-sm text-gray-600">
+      <div class="text-sm text-accent">
         Pagina {{ currentPage }} van {{ totalPages }} ({{ totalCount }} items totaal)
       </div>
 
