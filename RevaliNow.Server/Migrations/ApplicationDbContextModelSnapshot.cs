@@ -349,6 +349,16 @@ namespace RevaliNow.Server.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<DateTime>("PeriodEnd")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodEnd");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodStart");
+
                     b.Property<string>("VideoUrl")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -364,6 +374,17 @@ namespace RevaliNow.Server.Migrations
 
                             t.HasCheckConstraint("CK_VideoUrl_Valid", "dbo.fnIsValidURL([VideoUrl]) = 1");
                         });
+
+                    b.ToTable(tb => tb.IsTemporal(ttb =>
+                            {
+                                ttb.UseHistoryTable("ExercisesHistory");
+                                ttb
+                                    .HasPeriodStart("PeriodStart")
+                                    .HasColumnName("PeriodStart");
+                                ttb
+                                    .HasPeriodEnd("PeriodEnd")
+                                    .HasColumnName("PeriodEnd");
+                            }));
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.ExercisePlan", b =>
@@ -390,6 +411,16 @@ namespace RevaliNow.Server.Migrations
                     b.Property<string>("PatientId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodEnd");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodStart");
 
                     b.Property<long>("Repetitions")
                         .HasColumnType("bigint");
@@ -432,6 +463,17 @@ namespace RevaliNow.Server.Migrations
 
                             t.HasCheckConstraint("CK_Sets_Positive", "[Sets] > 0");
                         });
+
+                    b.ToTable(tb => tb.IsTemporal(ttb =>
+                            {
+                                ttb.UseHistoryTable("ExercisePlansHistory");
+                                ttb
+                                    .HasPeriodStart("PeriodStart")
+                                    .HasColumnName("PeriodStart");
+                                ttb
+                                    .HasPeriodEnd("PeriodEnd")
+                                    .HasColumnName("PeriodEnd");
+                            }));
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.ExercisesPerDayView", b =>
@@ -516,12 +558,20 @@ namespace RevaliNow.Server.Migrations
 
                     b.HasIndex("ExercisePlanId");
 
-                    b.ToTable("FinishedExercises", t =>
+                    b.ToTable("FinishedExercises", null, t =>
                         {
+                            t.HasTrigger("TR_FinishedExercise_Delete_Audit");
+
+                            t.HasTrigger("TR_FinishedExercise_Insert_Audit");
+
+                            t.HasTrigger("TR_FinishedExercise_Update_Audit");
+
                             t.HasCheckConstraint("CK_CompletedFrequencyPerDay_NotExceedPlanned", "dbo.fnIsCompletedFrequencyValid([ExercisePlanId], [CompletedFrequencyPerDay]) = 1");
 
                             t.HasCheckConstraint("CK_CompletedFrequencyPerDay_Positive", "[CompletedFrequencyPerDay] > 0");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.Note", b =>
@@ -548,13 +598,21 @@ namespace RevaliNow.Server.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Notes", t =>
+                    b.ToTable("Notes", null, t =>
                         {
+                            t.HasTrigger("TR_Note_Delete_Audit");
+
+                            t.HasTrigger("TR_Note_Insert_Audit");
+
+                            t.HasTrigger("TR_Note_Update_Audit");
+
                             t.HasCheckConstraint("CK_Note_Content_NotEmpty", "LEN([Content]) > 0");
 
                             t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
                                 .HasName("CK_PatientHasPatientRole2");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.PainIndication", b =>
@@ -585,13 +643,21 @@ namespace RevaliNow.Server.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("PainIndications", t =>
+                    b.ToTable("PainIndications", null, t =>
                         {
+                            t.HasTrigger("TR_PainIndication_Delete_Audit");
+
+                            t.HasTrigger("TR_PainIndication_Insert_Audit");
+
+                            t.HasTrigger("TR_PainIndication_Update_Audit");
+
                             t.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
 
                             t.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1")
                                 .HasName("CK_PatientHasPatientRole3");
                         });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.PatientRevalidationDoctor", b =>
@@ -601,6 +667,16 @@ namespace RevaliNow.Server.Migrations
 
                     b.Property<string>("RevalidationDoctorId")
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("PeriodEnd")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodEnd");
+
+                    b.Property<DateTime>("PeriodStart")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2")
+                        .HasColumnName("PeriodStart");
 
                     b.HasKey("PatientId", "RevalidationDoctorId");
 
@@ -618,6 +694,17 @@ namespace RevaliNow.Server.Migrations
                             t.HasCheckConstraint("CK_RevalidationDoctorHasDoctorRole", "dbo.fnIsUserInRole([RevalidationDoctorId], 'RevalidationDoctor') = 1")
                                 .HasName("CK_RevalidationDoctorHasDoctorRole2");
                         });
+
+                    b.ToTable(tb => tb.IsTemporal(ttb =>
+                            {
+                                ttb.UseHistoryTable("PatientRevalidationDoctorsHistory");
+                                ttb
+                                    .HasPeriodStart("PeriodStart")
+                                    .HasColumnName("PeriodStart");
+                                ttb
+                                    .HasPeriodEnd("PeriodEnd")
+                                    .HasColumnName("PeriodEnd");
+                            }));
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

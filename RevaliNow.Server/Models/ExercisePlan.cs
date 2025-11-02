@@ -34,6 +34,7 @@ public class ExercisePlan
         
         entity.ToTable(b =>
         {
+            b.IsTemporal();
             b.HasCheckConstraint("CK_ExercisePlan_StartDate_Before_EndDate", "[StartDate] < [EndDate]");
             b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
             b.HasCheckConstraint("CK_RevalidationDoctorHasDoctorRole", "dbo.fnIsUserInRole([RevalidationDoctorId], 'RevalidationDoctor') = 1");
@@ -52,7 +53,6 @@ public class ExercisePlan
             .HasForeignKey(ep => ep.PatientId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Configure the RevalidationDoctor foreign key with NO ACTION to prevent cascade cycles
         entity.HasOne(ep => ep.RevalidationDoctor)
             .WithMany()
             .HasForeignKey(ep => ep.RevalidationDoctorId)

@@ -15,12 +15,14 @@ public class Exercise
     
     public static void ConfigureModel(ModelBuilder builder)
     {
-        builder.Entity<Exercise>()
-            .ToTable(b =>
-            {
-                b.HasCheckConstraint("CK_Name_NotEmpty", "LEN([Name]) > 0");
-                b.HasCheckConstraint("CK_Description_NotEmpty", "LEN([Description]) > 0");
-                b.HasCheckConstraint("CK_VideoUrl_Valid", "dbo.fnIsValidURL([VideoUrl]) = 1");
-            });
+        var entity = builder.Entity<Exercise>();
+        
+        entity.ToTable(b =>
+        {
+            b.IsTemporal();
+            b.HasCheckConstraint("CK_Name_NotEmpty", "LEN([Name]) > 0");
+            b.HasCheckConstraint("CK_Description_NotEmpty", "LEN([Description]) > 0");
+            b.HasCheckConstraint("CK_VideoUrl_Valid", "dbo.fnIsValidURL([VideoUrl]) = 1");
+        });
     }
 }

@@ -24,6 +24,7 @@ public class PatientRevalidationDoctor
 
         entity.ToTable(b =>
         {
+            b.IsTemporal();
             b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
             b.HasCheckConstraint("CK_RevalidationDoctorHasDoctorRole", "dbo.fnIsUserInRole([RevalidationDoctorId], 'RevalidationDoctor') = 1");
             b.HasCheckConstraint("CK_PatientAndDoctorDiffer", "[PatientId] <> [RevalidationDoctorId]");
