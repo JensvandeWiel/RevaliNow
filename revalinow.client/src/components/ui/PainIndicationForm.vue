@@ -96,6 +96,7 @@ const painLevelColor = (level: number): string => {
             max="10"
             class="range range-sm w-full"
             step="1"
+            aria-label="Pijnwaarde"
           />
 
           <div class="flex justify-between text-xs text-base-content/60 mt-2 px-2">
