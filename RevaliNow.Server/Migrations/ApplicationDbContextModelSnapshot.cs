@@ -302,6 +302,35 @@ namespace RevaliNow.Server.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("RevaliNow.Server.Models.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("ApplicationUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.HasIndex("Timestamp");
+
+                    b.ToTable("AuditLogs");
+                });
+
             modelBuilder.Entity("RevaliNow.Server.Models.Exercise", b =>
                 {
                     b.Property<int>("Id")
@@ -659,6 +688,15 @@ namespace RevaliNow.Server.Migrations
                     b.Navigation("Patient");
 
                     b.Navigation("RevalidationDoctor");
+                });
+
+            modelBuilder.Entity("RevaliNow.Server.Models.AuditLog", b =>
+                {
+                    b.HasOne("RevaliNow.Server.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("RevaliNow.Server.Models.ExercisePlan", b =>

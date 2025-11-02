@@ -16,11 +16,14 @@ public class FinishedExercise
     public static void ConfigureModel(ModelBuilder builder)
     {
         var entity = builder.Entity<FinishedExercise>();
-        
-        entity.ToTable(b =>
+
+        entity.ToTable("FinishedExercises", tb =>
         {
-            b.HasCheckConstraint("CK_CompletedFrequencyPerDay_Positive", "[CompletedFrequencyPerDay] > 0");
-            b.HasCheckConstraint("CK_CompletedFrequencyPerDay_NotExceedPlanned", "dbo.fnIsCompletedFrequencyValid([ExercisePlanId], [CompletedFrequencyPerDay]) = 1");
+            tb.HasTrigger("TR_FinishedExercise_Insert_Audit");
+            tb.HasTrigger("TR_FinishedExercise_Update_Audit");
+            tb.HasTrigger("TR_FinishedExercise_Delete_Audit");
+            tb.HasCheckConstraint("CK_CompletedFrequencyPerDay_Positive", "[CompletedFrequencyPerDay] > 0");
+            tb.HasCheckConstraint("CK_CompletedFrequencyPerDay_NotExceedPlanned", "dbo.fnIsCompletedFrequencyValid([ExercisePlanId], [CompletedFrequencyPerDay]) = 1");
         });
     }
 }

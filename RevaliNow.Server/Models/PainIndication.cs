@@ -24,11 +24,16 @@ public class PainIndication
     
     public static void ConfigureModel(ModelBuilder builder)
     {
-        builder.Entity<PainIndication>()
-            .ToTable(b =>
+        builder.Entity<PainIndication>(entity =>
+        {
+            entity.ToTable("PainIndications", tb =>
             {
-                b.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
-                b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
+                tb.HasTrigger("TR_PainIndication_Insert_Audit");
+                tb.HasTrigger("TR_PainIndication_Update_Audit");
+                tb.HasTrigger("TR_PainIndication_Delete_Audit");
+                tb.HasCheckConstraint("CK_PainLevel_Range", "[PainLevel] >= 0 AND [PainLevel] <= 10");
+                tb.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
             });
+        });
     }
 }

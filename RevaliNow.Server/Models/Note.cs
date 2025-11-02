@@ -22,10 +22,13 @@ public class Note
             .HasForeignKey(n => n.PatientId)
             .OnDelete(DeleteBehavior.Cascade);
         
-        entity.ToTable(b =>
+        entity.ToTable("Notes", tb =>
         {
-            b.HasCheckConstraint("CK_Note_Content_NotEmpty", "LEN([Content]) > 0");
-            b.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
+            tb.HasTrigger("TR_Note_Insert_Audit");
+            tb.HasTrigger("TR_Note_Update_Audit");
+            tb.HasTrigger("TR_Note_Delete_Audit");
+            tb.HasCheckConstraint("CK_Note_Content_NotEmpty", "LEN([Content]) > 0");
+            tb.HasCheckConstraint("CK_PatientHasPatientRole", "dbo.fnIsUserInRole([PatientId], 'Patient') = 1");
         });
     }
 }
