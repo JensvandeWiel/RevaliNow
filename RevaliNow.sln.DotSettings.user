@@ -19,4 +19,23 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ASignInManager_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003F5193ddcc14a4d92251c449112fcdfbb6bfbaa7c61db3c48831c2d54831fddf_003FSignInManager_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AStringLengthAttribute_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fab3c8be2195122efa7fdf652df26d8a03a51ccb73e2f26d7ad3e76e4e852d_003FStringLengthAttribute_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AUrlAttribute_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003F999cdaadc75536d58983a9f4e0db6aa26367941d1bb72b22102b2ad3afcc_003FUrlAttribute_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
-	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AValidationCheckConstraintOptionsBuilder_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fb07377a9977a8b256cb1d7e8bd54c717f0c49476561f393d484f5a1b858ba77_003FValidationCheckConstraintOptionsBuilder_002Ecs/@EntryIndexedValue">ForceIncluded</s:String></wpf:ResourceDictionary>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AValidationCheckConstraintOptionsBuilder_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fb07377a9977a8b256cb1d7e8bd54c717f0c49476561f393d484f5a1b858ba77_003FValidationCheckConstraintOptionsBuilder_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4af506a8_002D7dea_002D4b50_002Da8b7_002D08c8ea4b305f/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="PaginatedResponseTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;Or&gt;&#xD;
+    &lt;TestAncestor&gt;&#xD;
+      &lt;TestId&gt;xUnit::B8A06432-D9C9-408E-8102-64166357DD6E::net9.0::RevaliNow.Server.Tests.Application.PaginatedResponseTests&lt;/TestId&gt;&#xD;
+    &lt;/TestAncestor&gt;&#xD;
+    &lt;And&gt;&#xD;
+      &lt;Namespace&gt;RevaliNow.Server.Tests.Controllers&lt;/Namespace&gt;&#xD;
+      &lt;Project Location="C:\Users\jens\MyProjects\RevaliNow\RevaliNow.Server.Tests" Presentation="&amp;lt;RevaliNow.Server.Tests&amp;gt;" /&gt;&#xD;
+    &lt;/And&gt;&#xD;
+    &lt;And&gt;&#xD;
+      &lt;Namespace&gt;RevaliNow.Server.Tests.DTO&lt;/Namespace&gt;&#xD;
+      &lt;Project Location="C:\Users\jens\MyProjects\RevaliNow\RevaliNow.Server.Tests" Presentation="&amp;lt;RevaliNow.Server.Tests&amp;gt;" /&gt;&#xD;
+    &lt;/And&gt;&#xD;
+    &lt;And&gt;&#xD;
+      &lt;Namespace&gt;RevaliNow.Server.Tests.Models&lt;/Namespace&gt;&#xD;
+      &lt;Project Location="C:\Users\jens\MyProjects\RevaliNow\RevaliNow.Server.Tests" Presentation="&amp;lt;RevaliNow.Server.Tests&amp;gt;" /&gt;&#xD;
+    &lt;/And&gt;&#xD;
+  &lt;/Or&gt;&#xD;
+&lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
