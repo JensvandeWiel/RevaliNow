@@ -154,124 +154,6 @@ private Mock<UserManager<ApplicationUser>> CreateMockUserManager()
 }
 ```
 
-## Frontend Tests (revalinow.client)
-
-The frontend test suite uses **Vitest** as the testing framework with **Vue Test Utils** for component testing.
-
-### Test Structure
-
-```
-revalinow.client/src/
-├── stores/
-│   ├── auth-store.test.ts
-│   ├── appointments-store.test.ts
-│   └── [other store tests]
-├── lib/
-│   └── utils.test.ts
-└── components/
-    └── [component tests to be added]
-```
-
-### Running Frontend Tests
-
-```bash
-cd revalinow.client
-
-# Run all tests
-bun run test
-# or
-npm run test
-
-# Run in watch mode
-bun run test -- --watch
-
-# Run with UI
-bun run test:ui
-
-# Generate coverage report
-bun run test:coverage
-```
-
-### Test Coverage
-
-#### auth-store.test.ts
-Tests for authentication store:
-- Initialize with empty tokens
-- Unauthenticated state initially
-- Set token correctly
-- Set refresh token correctly
-- Authentication check with both tokens
-- Clear tokens functionality
-- Load tokens from localStorage on init
-
-#### appointments-store.test.ts
-Tests for appointments store:
-- Default state initialization
-- Loading state indicator
-- Next appointment indicator
-- Pagination defaults (page 1, size 10)
-- 404 error handling (no next appointment)
-- Future/past appointments pagination setup
-
-#### utils.test.ts
-Tests for utility functions:
-- **Date formatting** - ISO parsing, locale formatting
-- **String validation** - Email regex, URL regex, whitespace trimming
-- **Array operations** - Pagination, total pages calculation, filtering
-- **Number operations** - Percentage calculation, number clamping
-- **Object operations** - Merging, deep cloning
-
-### Frontend Test Setup
-
-The Vitest configuration (`vitest.config.ts`) includes:
-- Environment: `happy-dom` for lightweight DOM simulation
-- Global test utilities
-- Vue 3 component support via Vue Test Utils
-
-### Mocking Strategy
-
-For API calls, tests mock `@/lib/axios`:
-```typescript
-vi.mock('@/lib/axios')
-// Then use vi.mocked(api.get).mockResolvedValueOnce(...)
-```
-
-For state management, tests use Pinia's `setActivePinia()` and `createPinia()`:
-```typescript
-beforeEach(() => {
-  setActivePinia(createPinia())
-})
-```
-
-## CI/CD Integration
-
-### GitHub Actions (Recommended)
-
-Add to `.github/workflows/tests.yml`:
-```yaml
-name: Tests
-
-on: [push, pull_request]
-
-jobs:
-  backend-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-dotnet@v3
-        with:
-          dotnet-version: '8.0'
-      - run: dotnet test RevaliNow.Server.Tests
-
-  frontend-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v3
-      - uses: oven-sh/setup-bun@v1
-      - working-directory: revalinow.client
-        run: bun install && bun run test
-```
-
 ## Best Practices
 
 ### Backend
@@ -280,13 +162,6 @@ jobs:
 3. **Arrange-Act-Assert**: Organize tests in three clear sections
 4. **Mocking**: Mock external dependencies (UserManager, logging)
 5. **Assertions**: Use FluentAssertions for readable assertions
-
-### Frontend
-1. **Store Testing**: Test store actions and getters separately
-2. **Mocking**: Mock API calls to test store logic without backend
-3. **Async**: Use `async/await` for async test operations
-4. **Setup**: Use `beforeEach` to isolate test state
-5. **Naming**: Descriptive test names that explain the behavior
 
 ## Adding New Tests
 
@@ -313,43 +188,9 @@ public async Task MyMethod_WithValidData_ShouldReturnSuccess()
 }
 ```
 
-### Frontend
-1. Create `.test.ts` file next to the code being tested
-2. Use `describe` blocks to organize related tests
-3. Use `it` for individual test cases
-4. Mock external dependencies with `vi.mock()`
-5. Use `beforeEach` for setup/teardown
-
-Example:
-```typescript
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-
-describe('MyStore', () => {
-  beforeEach(() => {
-    // Setup
-  })
-
-  it('should do something', () => {
-    // Arrange
-    // Act
-    // Assert
-    expect(result).toBe(true)
-  })
-})
-```
-
 ## Known Limitations
 
 - In-memory database tests don't validate database constraints
 - Frontend tests use happy-dom (not full browser environment)
 - Component tests not yet implemented (can be added as needed)
-- E2E tests not yet implemented (consider Cypress/Playwright)
-
-## Future Improvements
-
-1. Add component tests for Vue components
-2. Add E2E tests for critical user flows
-3. Set up code coverage reporting and targets
-4. Add performance tests for pagination
-5. Add integration tests for complete workflows
-6. Add API contract tests
+- E2E tests not yet implemented (consider Selenuim)
